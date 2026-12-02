@@ -58,7 +58,7 @@ Para usar la IA (necesaria para `/tarea`, `/explica`, `/investiga`, `/quiz`, `/r
 npm run setup:ia
 ```
 
-Pega tu API key de OpenAI o Groq y elige un modelo **que acepte imágenes** (por ejemplo `gpt-4o-mini`). Después aplica el cambio:
+Elige el servicio: **1** OpenAI, **2** Groq o **3** Gemini. Pega tu API key (no se ve mientras la escribes) y confirma el modelo. El modelo debe **aceptar imágenes**. Por defecto: `gpt-4o-mini` (OpenAI) o `gemini-2.5-flash` (Gemini). Después aplica el cambio:
 
 ```bash
 npm stop
@@ -137,6 +137,7 @@ El dueño y los admins tienen plan Ultra. Ultra incluye todo lo de Pro.
 | `/sticker` | Foto o video a sticker. Un video se vuelve sticker animado (máx. 8 s). Envíalo con el comando en el pie, o responde a uno |
 | `/sticker nombre: Mi pack descripción: Mi nombre` | Igual, con nombre del pack y autor. También sirve `/sticker Mi pack \| Mi nombre` |
 | `/sticker-with-audio` | Video con audio: sticker animado y, después, su audio como nota de voz |
+| `/sticker-with-audio modo: video` | Clip MP4 de 8 s que se reproduce con sonido (un solo mensaje) |
 
 WhatsApp no permite que un sticker tenga sonido. Por eso `/sticker-with-audio` envía dos mensajes: el sticker y el audio.
 

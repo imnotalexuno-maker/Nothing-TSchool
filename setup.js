@@ -2,7 +2,9 @@
 // Asistente: vinculación de WhatsApp (por defecto) o configuración de IA (`npm run setup:ia`).
 import fs from 'fs';
 import path from 'path';
+import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { PROVIDERS } from './lib/providers.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ENV_FILE = path.join(ROOT, '.env');
@@ -136,6 +138,12 @@ async function linkFlow() {
   );
 }
 
+// Oculta lo que escribes (para la API key). Solo funciona en una terminal real.
+function hideInput(on) {
+  if (process.stdin.isTTY) spawnSync('stty', [on ? '-echo' : 'echo'], { stdio: ['inherit', 'ignore', 'ignore'] });
+}
+process.on('exit', () => hideInput(false));
+
 async function aiFlow() {
   if (!process.stdin.isTTY) {
     console.error('Ejecuta "npm run setup:ia" directamente desde Termux.');
@@ -146,27 +154,39 @@ async function aiFlow() {
   const { ask, close } = createAsker();
 
   console.log('\n  Nothing TSchool · Configuración de IA\n');
-  console.log('  Funciona con APIs compatibles con OpenAI (OpenAI, Groq, etc.).');
-  console.log('  El modelo debe aceptar imágenes, para que /tarea pueda leer tus fotos.');
-  console.log('  Tu API key no se muestra en otros lugares, pero sí aparece mientras la escribes.\n');
+  console.log('  ¿Qué servicio de IA usarás?\n');
+  for (const [k, p] of Object.entries(PROVIDERS)) console.log(`    ${k}) ${p.name}`);
+  console.log('');
 
-  const key = ((await ask('  API key: ')) ?? cancelled()).trim();
+  let choice = null;
+  while (!choice) {
+    const answer = ((await ask('  Elige 1, 2 o 3: ')) ?? cancelled()).trim();
+    if (PROVIDERS[answer]) choice = PROVIDERS[answer];
+  }
+  console.log(`\n  ${choice.hint}\n`);
+
+  console.log('  La API key no aparece mientras la escribes. Pégala y pulsa Enter.');
+  hideInput(true);
+  let key;
+  try {
+    key = ((await ask('  API key: ')) ?? cancelled()).trim();
+  } finally {
+    hideInput(false);
+  }
+  console.log('');
   if (!key) {
     close();
     throw new Error('No escribiste la API key.');
   }
 
-  const defaultModel = env.AI_MODEL || 'gpt-4o-mini';
-  const model = ((await ask(`\n  Modelo (Enter para ${defaultModel}): `)) ?? cancelled()).trim();
+  const current = env.AI_BASE_URL === choice.base && env.AI_MODEL ? env.AI_MODEL : choice.model;
+  const hint = current ? ` (Enter para ${current})` : '';
+  const model = ((await ask(`  Modelo${hint}: `)) ?? cancelled()).trim() || current;
   close();
+  if (!model) throw new Error('Escribe el nombre del modelo.');
 
-  writeEnv({
-    ...env,
-    AI_API_KEY: key,
-    AI_MODEL: model || defaultModel,
-    AI_BASE_URL: env.AI_BASE_URL || 'https://api.openai.com/v1'
-  });
-  console.log('\n  IA configurada. Para aplicarla: npm stop && npm start\n');
+  writeEnv({ ...env, AI_API_KEY: key, AI_BASE_URL: choice.base, AI_MODEL: model });
+  console.log(`\n  IA configurada: ${choice.name}. Para aplicarla: npm stop && npm start\n`);
 }
 
 const flow = process.argv[2] === 'ai' ? aiFlow : linkFlow;

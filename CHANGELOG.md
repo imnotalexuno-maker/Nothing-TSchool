@@ -3,6 +3,15 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.0] - 2026-12-01
+
+### Añadido
+- `npm run setup:ia` ofrece OpenAI, Groq y Gemini (Google). La API key no se muestra mientras la escribes.
+- `/sticker-with-audio modo: video`: clip MP4 de 8 s con sonido, en un solo mensaje.
+
+### Cambiado
+- Los hosts de IA permitidos incluyen `generativelanguage.googleapis.com`.
+
 ## [0.3.0] - 2026-12-01
 
 ### Añadido
