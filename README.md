@@ -15,6 +15,9 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/PLATAFORMA-Termux%20%2F%20Android-64748B?style=flat-square" alt="Termux Android" />
   <img src="https://img.shields.io/badge/LICENCIA-MIT-0F766E?style=flat-square" alt="MIT License" />
+  <img src="https://img.shields.io/github/languages/top/imnotalexuno-maker/Nothing-TSchool?style=flat-square&color=7C3AED" alt="Lenguaje principal" />
+  <img src="https://img.shields.io/github/languages/count/imnotalexuno-maker/Nothing-TSchool?style=flat-square&color=0EA5E9" alt="Lenguajes" />
+  <img src="https://img.shields.io/github/contributors/imnotalexuno-maker/Nothing-TSchool?style=flat-square&color=16A34A" alt="Colaboradores" />
 </p>
 
 ---
@@ -119,6 +122,8 @@ Las consultas de IA que fallan no cuentan contra el límite diario. La memoria d
 
 Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tareas y estudio, Matemáticas, Agenda, Stickers y Utilidades. Los comandos Pro y Ultra indican el plan requerido entre paréntesis. La sección Admin solo es visible para el dueño y los administradores.
 
+![Basic](https://img.shields.io/badge/PLAN-BASIC-64748B?style=for-the-badge)
+
 ### Basic
 
 | Comando | Función |
@@ -138,10 +143,12 @@ Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tare
 | `/nivel <nivel>` | Configura primaria, secundaria, bachillerato o universidad. |
 | `/traducir <de> <a> <texto>` | Traduce texto, por ejemplo `/traducir es en Hola`. |
 | `/hora [zona]` | Muestra fecha y hora; admite zonas como `America/Bogota`. |
-| `/perfil` | Muestra plan, suscripción, uso y estadísticas. |
+| `/perfil` (`/profile`) | Muestra plan, suscripción, uso y estadísticas. |
 | `/info` | Información del bot, planes, novedades y privacidad. |
-| `/menu` | Muestra los comandos disponibles. |
+| `/menu` (`/ayuda`) | Muestra los comandos disponibles por categoría. |
 | `/ping` | Comprueba si el bot responde. |
+
+![Pro](https://img.shields.io/badge/PLAN-PRO-2563EB?style=for-the-badge)
 
 ### Pro
 
@@ -155,6 +162,8 @@ Incluye las funciones de Basic.
 | `/resumen <texto>` | Resume un texto o el mensaje al que respondes. |
 | `/ia` | Mantiene memoria de la conversación durante 15 minutos. |
 
+![Ultra](https://img.shields.io/badge/PLAN-ULTRA-7C3AED?style=for-the-badge)
+
 ### Ultra
 
 Incluye las funciones de Pro.
@@ -163,6 +172,8 @@ Incluye las funciones de Pro.
 |:--|:--|
 | `/corregir [tema]` | Corrige tus respuestas, asigna una nota y señala qué mejorar. |
 | `/estudio 15/12 <tema>` | Organiza un plan de estudio hasta la fecha indicada y agrega sesiones a tu agenda. |
+
+![Admin](https://img.shields.io/badge/ACCESO-ADMIN-DC2626?style=for-the-badge)
 
 ### Administración
 
@@ -239,6 +250,10 @@ La documentación adicional está disponible en:
 - [CONTRIBUTING.md](CONTRIBUTING.md) — guía para contribuir.
 
 Las contribuciones mediante issues y pull requests son bienvenidas. Describe el problema, los pasos para reproducirlo y los cambios propuestos.
+
+## Estado del repositorio
+
+Las siguientes insignias se actualizan automáticamente desde GitHub: lenguajes detectados y colaboradores con contribuciones registradas.
 
 ## Tecnologías
 
