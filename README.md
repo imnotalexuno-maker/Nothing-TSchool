@@ -21,7 +21,7 @@
 
 ## ¿Qué es Nothing TSchool?
 
-Nothing TSchool es un bot académico para WhatsApp diseñado para ayudarte con tareas y estudio. Puede trabajar con texto y fotografías según tu plan, explicar temas, realizar cálculos, investigar y organizar recordatorios.
+Nothing TSchool **0.4.61** es un bot académico para WhatsApp diseñado para ayudarte con tareas y estudio. Puede trabajar con texto y fotografías según tu plan, explicar temas, realizar cálculos, investigar y organizar recordatorios.
 
 - **Asistencia académica:** tareas, explicaciones, resúmenes y cuestionarios.
 - **Multimodalidad:** envía fotografías de ejercicios con los planes compatibles.
@@ -108,16 +108,16 @@ Nothing TSchool ofrece tres niveles. Los límites que se muestran aquí correspo
 | Consultas de IA por día | 10 | 60 | Sin límite |
 | Tareas con texto | Sí | Sí | Sí |
 | Fotos por tarea | — | 4 | 8 |
-| Memoria de conversación IA (15 min) | — | 6 mensajes | 12 mensajes |
+| Memoria de conversación IA (15 min) | — | Disponible | Disponible |
 | Quiz, redacción y resumen | — | Sí | Sí |
 | Corrección y plan de estudio | — | — | Sí |
 | Recordatorios activos | 3 | 20 | 100 |
 
-Las consultas de IA que fallan no cuentan contra el límite. El dueño asigna Pro y Ultra mediante `/rank`; las suscripciones pueden tener vencimiento. El dueño y los administradores tienen Ultra.
+Las consultas de IA que fallan no cuentan contra el límite diario. La memoria de `/ia` está disponible en Pro y Ultra durante los últimos 15 minutos. El dueño asigna Pro y Ultra mediante `/rank`; las suscripciones pueden tener vencimiento. El dueño y los administradores tienen Ultra.
 
 ## Comandos
 
-Usa `/menu` para ver el menú actualizado dentro de WhatsApp. Los comandos Pro y Ultra requieren el plan correspondiente.
+Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tareas y estudio, Matemáticas, Agenda, Stickers y Utilidades. Los comandos Pro y Ultra indican el plan requerido entre paréntesis. La sección Admin solo es visible para el dueño y los administradores.
 
 ### Basic
 
@@ -132,7 +132,7 @@ Usa `/menu` para ver el menú actualizado dentro de WhatsApp. Los comandos Pro y
 | `/promedio 8 9 7.5` | Calcula promedios; admite pesos, por ejemplo `8:30 9:20`. |
 | `/convertir 5 km mi` | Convierte unidades de longitud, masa, volumen, tiempo, datos y temperatura. |
 | `/faltan 15/12 Examen` | Cuenta regresiva para una fecha. |
-| `/recordar 30 min estudiar` | Programa un recordatorio. También: `lista` y `borrar <id>`. |
+| `/recordar 30 min estudiar` | Programa un recordatorio de hasta 24 horas. También: `lista` y `borrar <id>`. Los recordatorios se conservan tras reiniciar. |
 | `/agenda` | Consulta tu agenda. Admite `add`, `done` y `del`. |
 | `/sticker` | Convierte una foto o video en sticker. |
 | `/nivel <nivel>` | Configura primaria, secundaria, bachillerato o universidad. |
@@ -234,7 +234,7 @@ Los registros se guardan en `logs/bot.log`. Para mantener el servicio activo, re
 
 La documentación adicional está disponible en:
 
-- [CHANGELOG.md](CHANGELOG.md) — historial de cambios.
+- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.4.61**, 2 de diciembre de 2026).
 - [SECURITY.md](SECURITY.md) — reporte de vulnerabilidades y seguridad.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — guía para contribuir.
 
