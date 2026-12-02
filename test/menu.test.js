@@ -11,8 +11,7 @@ const commandNames = fs
   .filter((f) => f.endsWith('.js'))
   .map((f) => f.slice(0, -3));
 const full = (isAdmin = true) => {
-  const { head, body } = renderMenu({ version: '1.0.0', plan: 'ultra', level: 'Secundaria', isAdmin });
-  return `${head}\n${body}`;
+  return renderMenu({ version: '1.0.0', plan: 'ultra', level: 'Secundaria', isAdmin, isPrincipal: isAdmin });
 };
 
 test('el menú lista todos los comandos (menos /menu, que no se lista a sí mismo)', () => {
@@ -52,4 +51,26 @@ test('los comandos de Pro y Ultra llevan su plan entre paréntesis', () => {
   assert.match(text, /\/quiz <tema> \[n\] — preguntas de repaso \(Pro\)/);
   assert.match(text, /\/corregir .*\(Ultra\)/);
   assert.match(text, /\/estudio .*\(Ultra\)/);
+});
+
+test('el menú muestra creador, propietario y datos de la cuenta', () => {
+  const text = renderMenu({ version: '0.4.61', plan: 'ultra', level: 'Secundaria', isAdmin: true, isPrincipal: true });
+  assert.match(text, /CREADOR Y PROPIETARIO[\s\S]*iAlex/);
+  assert.match(text, /Plan: \*Ultra\*/);
+  assert.match(text, /Rol: Propietario/);
+  assert.match(text, /Nivel: Secundaria/);
+});
+
+test('el menú muestra los límites reales de Basic, Pro y Ultra', () => {
+  const text = full();
+  assert.match(text, /10 consultas de IA\/día/);
+  assert.match(text, /60 consultas de IA\/día/);
+  assert.match(text, /IA sin límite/);
+  assert.match(text, /6 mensajes de memoria en \/ia/);
+  assert.match(text, /12 mensajes de memoria en \/ia/);
+});
+
+test('el menú se genera como un único texto compacto', () => {
+  const text = full();
+  assert.ok(text.length < 4000, 'el menú ocupa ' + text.length + ' caracteres y podría dividirse');
 });
