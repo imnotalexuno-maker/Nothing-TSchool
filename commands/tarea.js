@@ -2,6 +2,9 @@ import { askAI, TUTOR } from '../lib/ai.js';
 import { takeImages } from '../lib/inbox.js';
 import { downloadImage, imageSource } from '../lib/media.js';
 import { clean } from '../lib/security.js';
+import { planAtLeast } from '../lib/plans.js';
+
+const PRO_PHOTOS = '📸 Resolver tareas con fotos es de plan Pro. Escríbeme la tarea en texto, o pide a un admin que te active Pro.';
 
 const SYSTEM = [
   TUTOR,
@@ -18,15 +21,18 @@ export default {
   ai: true,
   async run(ctx) {
     const text = clean(ctx.argText, 2500);
+    const pro = planAtLeast(ctx.plan, 'pro');
 
     // Prioridad: foto en este mensaje o citada; si no hay, las fotos recientes del buzón.
     let images = [];
     const src = imageSource(ctx);
+    if (src && !pro) return ctx.reply(PRO_PHOTOS);
     if (src) {
       const img = await downloadImage(ctx.sock, src).catch(() => null);
       if (img) images = [img];
     }
-    if (!images.length) images = takeImages(ctx.senderNum);
+    const inbox = takeImages(ctx.senderNum); // se vacía siempre; solo se usa en Pro
+    if (!images.length && pro) images = inbox;
 
     if (!text && !images.length) {
       return ctx.reply(
@@ -44,7 +50,7 @@ export default {
     const prompt = text
       ? `Indicaciones de la persona: ${text}${n ? '\nLa tarea está en las fotos.' : ''}`
       : 'La tarea está en las fotos. Resuélvela.';
-    const answer = await askAI({ system: SYSTEM, text: prompt, images, maxTokens: 1500 });
+    const answer = await askAI({ system: SYSTEM, level: ctx.level, text: prompt, images, maxTokens: 1500 });
     await ctx.replyLong(answer);
   }
 };

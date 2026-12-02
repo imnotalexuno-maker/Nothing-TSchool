@@ -6,6 +6,7 @@ export default {
   desc: 'Crea preguntas de repaso con respuestas',
   usage: '<tema> [número de preguntas, 3 a 8]',
   ai: true,
+  plan: 'pro',
   async run(ctx) {
     const words = clean(ctx.argText, 200).split(/\s+/).filter(Boolean);
     let count = 5;
@@ -16,6 +17,7 @@ export default {
 
     ctx.typing();
     const answer = await askAI({
+      level: ctx.level,
       text: `Haz un quiz de ${count} preguntas de opción múltiple (a, b, c, d) sobre: ${topic}.\nPrimero las preguntas con sus opciones. Al final, una sección "Respuestas" con la letra correcta y una frase de por qué. Sin texto extra.`,
       maxTokens: 1200
     });

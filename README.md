@@ -1,6 +1,6 @@
 # Nothing TSchool
 
-Bot académico de WhatsApp. Resuelve tareas con texto y fotos, explica temas, investiga con fuentes, arma quizzes y lleva tu agenda. Corre 24/7 en Termux (Android) con comandos que empiezan con `/`.
+Bot académico de WhatsApp. Resuelve tareas con texto y fotos, calcula desde aritmética hasta sistemas de ecuaciones, explica temas, investiga con fuentes y lleva tu agenda. Corre 24/7 en Termux (Android) con comandos que empiezan con `/`.
 
 ![Versión](https://img.shields.io/github/v/tag/imnotalexuno-maker/Nothing-TSchool?label=versi%C3%B3n)
 ![Node](https://img.shields.io/badge/Node-%E2%89%A518-339933)
@@ -49,7 +49,8 @@ Los avisos `npm warn allow-scripts` son normales; no son errores.
 ## Uso rápido
 
 - Escribe `/tarea` y el enunciado, o envía las fotos y luego `/tarea`. También puedes poner `/tarea` en el pie de la foto.
-- `/menu` muestra todos los comandos.
+- Elige tu nivel con `/nivel secundaria` (primaria, secundaria, bachillerato o universidad). Las explicaciones se adaptan.
+- `/menu` muestra todos los comandos. `/perfil` muestra tu plan y tus consultas de hoy.
 
 Para usar la IA (necesaria para `/tarea`, `/explica`, `/investiga`, `/quiz`, `/redacta` e `/ia`):
 
@@ -81,17 +82,45 @@ La actualización respalda tu sesión, `.env` y datos; detiene el bot; descarga 
 
 Si hay cambios locales en archivos del proyecto, no se actualiza. Revísalos con `git status`.
 
+## Planes
+
+| | Base | Pro | Ultra |
+|---|---|---|---|
+| Consultas de IA al día | 10 | 60 | Sin límite |
+| `/tarea` con texto | ✅ | ✅ | ✅ |
+| `/tarea` con fotos | — | ✅ | ✅ |
+| `/quiz`, `/redacta` | — | ✅ | ✅ |
+
+El dueño y los admins tienen plan Ultra. Ultra incluye todo lo de Pro.
+
 ## Comandos
 
-**Tareas**
+**Tareas y estudio**
 
 | Comando | Descripción |
 |---|---|
-| `/tarea [indicaciones]` | Resuelve con texto, fotos o ambos. Las fotos recientes se usan solas |
+| `/tarea [indicaciones]` | Resuelve con texto o fotos (fotos: Pro). Las fotos recientes se usan solas |
 | `/explica <tema>` | Idea principal, ejemplo y error común |
-| `/investiga <tema>` | Resumen con fuente de Wikipedia (español) |
-| `/quiz <tema> [n]` | Preguntas de opción múltiple con respuestas (3 a 8) |
-| `/redacta <tipo> <tema>` | `ensayo`, `resumen`, `introduccion`, `conclusion` o `correo` |
+| `/investiga <tema>` | Resumen con fuente de Wikipedia (también `/investigar`) |
+| `/quiz <tema> [n]` | Preguntas de opción múltiple con respuestas, de 3 a 8 (Pro) |
+| `/redacta <tipo> <tema>` | `ensayo`, `resumen`, `introduccion`, `conclusion` o `correo` (Pro) |
+
+**Matemáticas** (`/calc`)
+
+| Ejemplo | Resultado |
+|---|---|
+| `/calc 2+3*4` | Operaciones con precedencia, `÷`, `•`, `×`, `%`, `^`, `²`, `³`, `!` |
+| `/calc √16 + π` | Raíces y constantes |
+| `/calc sin(30°)` | Trigonometría (`°` convierte a grados) |
+| `/calc log(8,2)`, `ln(e)` | Logaritmos |
+| `/calc C(5,2)`, `P(5,2)` | Combinaciones y permutaciones |
+| `/calc 2x+3=7` | Ecuaciones de una incógnita, incluidas cuadráticas y complejas |
+| `/calc x+y=5; x-y=1` | Sistemas de hasta 3 incógnitas |
+| `/calc 2x+y=5 en y=1` | Dar valores antes de resolver |
+| `/calc 3 >= 2`, `2 ≠ 3` | Comparaciones |
+| `/calc derivada(x^2, x, 3)` | Derivada en un punto |
+| `/calc integral(x^2, x, 0, 1)` | Integral definida |
+| `/calc suma(k, k, 1, 10)` | Sumatoria |
 
 **Agenda**
 
@@ -101,14 +130,15 @@ Si hay cambios locales en archivos del proyecto, no se actualiza. Revísalos con
 | `/agenda add 15/12 <texto>` | Agrega con fecha (`DD/MM` o `AAAA-MM-DD`). Sin fecha también sirve |
 | `/agenda done <n>` / `/agenda del <n>` | Marca como hecha o borra, según el número de la lista |
 
-**Utilidades**
+**Cuenta y utilidades**
 
 | Comando | Descripción |
 |---|---|
-| `/calc <expresión>` | Calculadora (`/calc 2+3*4`) |
+| `/nivel primaria\|secundaria\|bachillerato\|universidad` | Tu nivel educativo |
+| `/perfil` | Tu plan, tu nivel y tus consultas de hoy |
+| `/ia <pregunta>` | Pregunta libre a la IA |
 | `/traducir <de> <a> <texto>` | Traducción (`/traducir es en Hola`) |
 | `/hora [zona]` | Fecha y hora (`/hora America/Bogota`) |
-| `/ia <pregunta>` | Pregunta libre a la IA |
 | `/menu` | Lista de comandos |
 
 **Admin**
@@ -116,9 +146,9 @@ Si hay cambios locales en archivos del proyecto, no se actualiza. Revísalos con
 | Comando | Descripción |
 |---|---|
 | `/status` | Estado del bot |
-| `/rank add\|remove\|info <número o @tag>` | Admins extra (solo el dueño) |
+| `/rank add\|remove\|info admin\|pro\|ultra <persona>` | Roles. Solo el dueño da o quita `admin`; un admin puede dar Pro y Ultra |
 
-El dueño es la cuenta vinculada al bot. Las consultas a la IA tienen un límite de 6 por minuto por usuario.
+El dueño es la cuenta vinculada al bot. Cada cambio de rol queda registrado en `logs/roles.log`.
 
 ## Control del bot
 
@@ -146,7 +176,8 @@ Los registros quedan en `logs/bot.log`. Quita la optimización de batería de Te
 | `npm run update` dice que hay cambios locales | Revisa con `git status`. No edites archivos del proyecto |
 | `npm start` pide vincular otra vez | Se cerró la sesión en WhatsApp. Ejecuta `rm -rf session` y luego `npm start` |
 | `/tarea` dice que la IA no está configurada | Ejecuta `npm run setup:ia` |
-| `/tarea` no responde con fotos | Revisa que el modelo acepte imágenes. Las fotos deben pesar menos de 4 MB |
+| `/tarea` no responde con fotos | Revisa que tu plan sea Pro y que el modelo acepte imágenes. Las fotos deben pesar menos de 4 MB |
+| `/tarea` dice que tu IA está en límite | Tu plan tiene un máximo diario. Revísalo con `/perfil` |
 | El bot no arranca solo al reiniciar | Instala Termux:Boot desde la misma fuente que Termux y ábrelo una vez |
 | La terminal no responde | Pulsa `Ctrl + C` y repite el comando |
 

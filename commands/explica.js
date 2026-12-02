@@ -11,6 +11,7 @@ export default {
     if (!topic) return ctx.reply(`Uso: ${ctx.prefix}explica <tema>\nEj: ${ctx.prefix}explica fotosíntesis`);
     ctx.typing();
     const answer = await askAI({
+      level: ctx.level,
       text: `Explica este tema a un estudiante: ${topic}.\nFormato: 1) la idea principal en 2 líneas, 2) un ejemplo concreto, 3) un error común. Máximo 200 palabras.`,
       maxTokens: 600
     });

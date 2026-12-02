@@ -21,8 +21,9 @@ Las fotos no se guardan en disco: se descargan, se envían a la IA y se descarta
 | `session/` | Sesión de WhatsApp | 700 |
 | `.env` | Número del bot, método de vinculación y API key | 600 |
 | `data/agenda.json` | Tareas de la agenda, por número | 600 |
-| `data/config.json` | Lista de admins extra | 600 |
-| `logs/roles.log` | Altas y bajas de admins (fecha, quién y a quién) | 600 |
+| `data/config.json` | Roles: admin, Pro y Ultra (listas de números) | 600 |
+| `data/users.json` | Nivel educativo y consultas de IA del día, por número | 600 |
+| `logs/roles.log` | Altas y bajas de roles (fecha, rol, quién y a quién) | 600 |
 | `logs/bot.log` | Registro de arranque y errores, con rotación | — |
 
 Nunca guardes la API key en el código ni en el README. El proyecto la lee de `.env`, que está en `.gitignore`.
@@ -33,7 +34,8 @@ Nunca guardes la API key en el código ni en el README. El proyecto la lee de `.
 - Límites de tiempo y de tamaño en cada descarga y respuesta. Las fotos se limitan a 4 MB.
 - Anti-spam por usuario y límite propio para la IA.
 - La calculadora no usa `eval`: analiza la expresión a mano.
-- Solo el dueño (la cuenta vinculada) administra admins y puede usar comandos de dueño.
+- Solo el dueño (la cuenta vinculada) da o quita el rol admin. Los admins gestionan Pro y Ultra.
+- Límite diario de consultas de IA por plan, además del límite por minuto.
 
 ## Riesgo de cuenta
 

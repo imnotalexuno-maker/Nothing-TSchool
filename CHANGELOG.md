@@ -3,6 +3,20 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-12-01
+
+### Añadido
+- `/calc` con motor académico: variables, ecuaciones de una incógnita (incluidas cuadráticas y complejas), sistemas de hasta 3 incógnitas, `√`, `π`, `÷`, `•`, `%`, `!`, `°`, `²`, `³`, logaritmos, trigonometría, `C`, `P`, `gcd`, `lcm`, derivadas, integrales, sumatorias y valores con `en`.
+- Roles y planes: Base, Pro y Ultra. `/rank add|remove|info admin|pro|ultra`. Ultra prevalece sobre Pro.
+- Límites diarios de IA por plan (10, 60 y sin límite) y `/perfil` para verlos.
+- Niveles educativos con `/nivel`: primaria, secundaria, bachillerato y universidad. Las respuestas de IA se adaptan.
+- `/investigar` como alias de `/investiga`. Si el título exacto no existe, busca en Wikipedia.
+
+### Cambiado
+- `/tarea` con fotos y `/quiz`, `/redacta` son de plan Pro.
+- Los admins se guardan en `admin` (antes `admins`). La versión anterior se migra sola.
+- El anti-spam general permite 8 comandos cada 10 segundos.
+
 ## [0.1.0] - 2026-12-01
 
 ### Añadido

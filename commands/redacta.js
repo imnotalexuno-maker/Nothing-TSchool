@@ -14,6 +14,7 @@ export default {
   desc: 'Redacta un ensayo, resumen, introducción, conclusión o correo',
   usage: '<tipo> <tema>',
   ai: true,
+  plan: 'pro',
   async run(ctx) {
     const [type = '', ...rest] = ctx.args;
     const topic = clean(rest.join(' '), 300);
@@ -25,6 +26,7 @@ export default {
     }
     ctx.typing();
     const answer = await askAI({
+      level: ctx.level,
       text: `Redacta ${TYPES[kind]} sobre: ${topic}.\nTono claro y natural, sin frases de relleno. Entrega solo el texto, listo para copiar.`,
       maxTokens: 800
     });

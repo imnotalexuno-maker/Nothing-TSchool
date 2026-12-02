@@ -10,6 +10,6 @@ export default {
     const question = clean(ctx.argText, 800);
     if (!question) return ctx.reply(`Uso: ${ctx.prefix}ia <tu pregunta>`);
     ctx.typing();
-    await ctx.replyLong(await askAI({ text: question, maxTokens: 700 }));
+    await ctx.replyLong(await askAI({ level: ctx.level, text: question, maxTokens: 700 }));
   }
 };
