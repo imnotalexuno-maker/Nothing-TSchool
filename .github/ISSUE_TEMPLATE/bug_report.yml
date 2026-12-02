@@ -1,0 +1,62 @@
+name: Reportar un error
+description: Informa un fallo para ayudar a mejorar Nothing TSchool.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar el problema. No incluyas API keys, códigos QR, números telefónicos, archivos de sesión ni datos personales.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Nothing TSchool
+      description: "Ejemplo: 0.4.61"
+      placeholder: "0.4.61"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Comando o función afectada
+      placeholder: "/tarea, /calc, /sticker..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      description: Explica qué hiciste antes de que apareciera el error.
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+      placeholder: ¿Qué debería haber ocurrido?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado obtenido
+      placeholder: ¿Qué ocurrió realmente? Incluye el mensaje de error si existe.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Entorno
+      description: Indica Android, versión de Termux y versión de Node.js si las conoces.
+      placeholder: "Android:\nTermux:\nNode.js:"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Registro relevante (opcional)
+      description: Elimina claves, tokens, números y cualquier dato privado antes de pegar registros.
+      render: text
+    validations:
+      required: false
