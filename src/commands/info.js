@@ -7,6 +7,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const REPO = 'https://github.com/imnotalexuno-maker/Nothing-TSchool';
 
 const NOVEDADES = [
+  ['0.4.64', 'Se restaura el banner animado del menú y se actualiza la versión del proyecto.'],
   ['0.4.61', 'Menú por categorías, con el plan de cada comando entre paréntesis.'],
   ['0.4.60', 'Planes Basic, Pro y Ultra con sus límites. Suscripciones con vencimiento. Perfil de otras personas para admins. IA con memoria y /calc que resuelve con procedimiento. Nuevos: /promedio, /convertir, /faltan, /recordar, /resumen, /estudio y /corregir.'],
   ['0.4.15', 'Perfil con estadísticas (/perfil y /profile), /info y código reorganizado.'],
