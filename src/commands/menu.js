@@ -4,38 +4,21 @@ import { renderMenu } from '../domain/menu.js';
 import { LEVELS } from '../domain/levels.js';
 import { ROOT } from '../paths.js';
 
-const BANNER = path.join(ROOT, 'assets', 'banner.mp4');
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-
-// El banner se lee una vez. Si el archivo no existe, el menú sale solo como texto.
-let banner;
-function loadBanner() {
-  if (banner === undefined) {
-    try {
-      banner = fs.readFileSync(BANNER);
-    } catch {
-      banner = null;
-    }
-  }
-  return banner;
-}
 
 export default {
   name: 'menu',
   aliases: ['ayuda', 'help'],
-  desc: 'Todos los comandos, por categoría',
+  desc: 'Menú completo en un solo mensaje',
   async run(ctx) {
-    const { head, body } = renderMenu({
+    const text = renderMenu({
       version,
       plan: ctx.plan,
       level: ctx.level ? LEVELS[ctx.level].label : 'sin definir',
-      isAdmin: ctx.isAdmin
+      isAdmin: ctx.isAdmin,
+      isPrincipal: ctx.isPrincipal
     });
-    const video = loadBanner();
-    if (video) {
-      await ctx.send({ video, gifPlayback: true, caption: head });
-      return ctx.replyLong(body);
-    }
-    return ctx.replyLong(`${head}\n${body}`);
+    // Un único envío: sin banner separado ni división del menú en varios mensajes.
+    return ctx.reply(text);
   }
 };
