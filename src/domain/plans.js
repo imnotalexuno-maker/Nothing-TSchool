@@ -17,17 +17,3 @@ export const LIMITS = {
 };
 
 export const planAtLeast = (plan, min) => PLAN_RANK[plan] >= PLAN_RANK[min];
-
-// Agrupa los comandos por plan para el menú. Cada comando aparece una vez, aunque tenga alias.
-export function groupCommands(commands) {
-  const seen = new Set();
-  const groups = { base: [], pro: [], ultra: [], admin: [] };
-  for (const cmd of commands.values()) {
-    if (seen.has(cmd)) continue;
-    seen.add(cmd);
-    const key = cmd.admin || cmd.principal ? 'admin' : cmd.plan || 'base';
-    groups[key].push(cmd);
-  }
-  for (const list of Object.values(groups)) list.sort((a, b) => a.name.localeCompare(b.name));
-  return groups;
-}

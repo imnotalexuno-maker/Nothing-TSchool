@@ -98,7 +98,7 @@ Hay tres planes: **Basic** (gratis para todos), **Pro** y **Ultra**. El dueño a
 
 Las consultas de IA que fallan no cuentan contra tu límite.
 
-`/menu` muestra los comandos por plan, con un 🔒 en los que tu plan no incluye. `/info` tiene los límites completos.
+`/menu` muestra todos los comandos por categoría. Los de Pro y Ultra llevan su plan entre paréntesis. `/info` tiene los límites completos.
 
 ## Comandos
 
@@ -122,7 +122,7 @@ Las consultas de IA que fallan no cuentan contra tu límite.
 | `/hora [zona]` | Fecha y hora (`/hora America/Bogota`) |
 | `/perfil` (`/profile`) | Tu plan, tu suscripción, tu uso y tus estadísticas |
 | `/info` | Qué es el bot, planes, novedades y privacidad |
-| `/menu` (`/ayuda`) | Lista de comandos por plan |
+| `/menu` (`/ayuda`) | Lista de comandos por categoría |
 | `/ping` | Comprueba que el bot responde |
 
 **🔵 Pro** (incluye todo lo de Basic)
