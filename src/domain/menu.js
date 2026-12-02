@@ -1,82 +1,86 @@
-// Contenido del menú de WhatsApp, por categorías. "(Pro)" y "(Ultra)" indican el plan que lo necesita;
-// los demás son de Basic. Si agregas un comando, agrégalo aquí: test/menu.test.js avisa si falta.
-import { PLAN_NAME } from './plans.js';
+// Contenido del menú de WhatsApp, por categorías. Los planes requeridos se indican junto al comando.
+import { DAILY_AI, LIMITS, PLAN_NAME } from './plans.js';
 
 export const SECTIONS = [
-  {
-    title: '📝 Tareas y estudio',
-    lines: [
-      '/tarea [indicaciones] — resuelve con texto (fotos: Pro)',
-      '/explica <tema> — explícalo paso a paso',
-      '/investiga <tema> — resumen con fuente de Wikipedia',
-      '/quiz <tema> [n] — preguntas de repaso (Pro)',
-      '/redacta <tipo> <tema> — ensayo, resumen, correo… (Pro)',
-      '/resumen <texto> — resume un texto o el mensaje que respondes (Pro)',
-      '/corregir <tema> + tus respuestas — nota y retroalimentación (Ultra)',
-      '/estudio <DD/MM> <tema> — plan de estudio que va a tu agenda (Ultra)'
-    ]
-  },
-  {
-    title: '🧮 Matemáticas',
-    lines: [
-      '/calc <problema o expresión> — resuelve con IA y muestra el procedimiento',
-      '   ej. /calc x^2-5x+6=0 · /calc rapido x+y=5; x-y=1 (sin IA)',
-      '/promedio 8 9 7.5 — promedio de calificaciones (peso: 8:30)',
-      '/convertir 5 km mi — longitud, masa, volumen, tiempo, datos y temperatura'
-    ]
-  },
-  {
-    title: '📅 Agenda',
-    lines: [
-      '/agenda — tus pendientes',
-      '/agenda add 15/12 <texto> — agrega con fecha',
-      '/agenda done <n> · /agenda del <n>',
-      '/faltan 15/12 <evento> — cuenta regresiva',
-      '/recordar 30 min <texto> — recordatorio (lista: /recordar lista)'
-    ]
-  },
-  {
-    title: '🎨 Stickers',
-    lines: [
-      '/sticker — foto o video a sticker (animado si es video)',
-      '/sticker nombre: <pack> descripción: <autor>'
-    ]
-  },
-  {
-    title: '🧰 Utilidades',
-    lines: [
-      '/ia <pregunta> — pregunta libre a la IA (Pro: recuerda la charla)',
-      '/traducir <de> <a> <texto> — traducción',
-      '/hora [zona] — fecha y hora',
-      '/nivel <primaria|secundaria|bachillerato|universidad>',
-      '/perfil — tu plan, tu suscripción, tu uso y tus estadísticas',
-      '/info — qué es el bot, planes, novedades y datos técnicos',
-      '/ping — comprueba que respondo'
-    ]
-  }
+  { title: '📝 Tareas y estudio', lines: [
+    '/tarea [indicaciones] — resuelve con texto (fotos: Pro)',
+    '/explica <tema> — explícalo paso a paso',
+    '/investiga <tema> — resumen con fuente de Wikipedia',
+    '/quiz <tema> [n] — preguntas de repaso (Pro)',
+    '/redacta <tipo> <tema> — ensayo, resumen, correo… (Pro)',
+    '/resumen <texto> — resume un texto o el mensaje que respondes (Pro)',
+    '/corregir <tema> + tus respuestas — nota y retroalimentación (Ultra)',
+    '/estudio <DD/MM> <tema> — plan de estudio que va a tu agenda (Ultra)'
+  ]},
+  { title: '🧮 Matemáticas', lines: [
+    '/calc <problema o expresión> — resuelve con IA y muestra el procedimiento',
+    '   Ej. /calc x^2-5x+6=0 · /calc rapido x+y=5; x-y=1 (sin IA)',
+    '/promedio 8 9 7.5 — promedio de calificaciones (peso: 8:30)',
+    '/convertir 5 km mi — longitud, masa, volumen, tiempo, datos y temperatura'
+  ]},
+  { title: '📅 Agenda', lines: [
+    '/agenda — tus pendientes',
+    '/agenda add 15/12 <texto> — agrega con fecha',
+    '/agenda done <n> · /agenda del <n>',
+    '/faltan 15/12 <evento> — cuenta regresiva',
+    '/recordar 30 min <texto> — recordatorio (lista: /recordar lista)'
+  ]},
+  { title: '🎨 Stickers', lines: [
+    '/sticker — foto o video a sticker (animado si es video)',
+    '/sticker nombre: <pack> descripción: <autor>'
+  ]},
+  { title: '🧰 Utilidades', lines: [
+    '/ia <pregunta> — pregunta libre a la IA (Pro y Ultra recuerdan mensajes)',
+    '/traducir <de> <a> <texto> — traducción',
+    '/hora [zona] — fecha y hora',
+    '/nivel <primaria|secundaria|bachillerato|universidad>',
+    '/perfil — tu plan, suscripción, uso y estadísticas',
+    '/info — información, planes, novedades y datos técnicos',
+    '/ping — comprueba que respondo'
+  ]}
 ];
 
-// Solo lo ven el dueño y los admins.
-export const ADMIN_SECTION = {
-  title: '👑 Admin',
-  lines: [
-    '/status — estado del bot',
-    '/rank add|remove|info admin|pro|ultra <persona> [días]',
-    '/perfil <número> — perfil de otra persona'
-  ]
-};
-
+export const ADMIN_SECTION = { title: '🛡️ Administración', lines: [
+  '/status — estado del bot',
+  '/rank add|remove|info admin|pro|ultra <persona> [días]',
+  '/perfil <número> — perfil de otra persona'
+]};
 export const TIP = '💡 Para una tarea con fotos: envía las fotos y luego escribe /tarea.';
 
-// Devuelve { head, body }. El encabezado sirve de pie del banner; el cuerpo es el menú completo.
-export function renderMenu({ version, plan, level, isAdmin }) {
-  const head = `🎓 *Nothing TSchool*\nv${version} · Plan ${PLAN_NAME[plan]} · Nivel ${level}`;
+function planSummary(plan) {
+  const limits = LIMITS[plan];
+  const ai = DAILY_AI[plan] === Infinity ? 'IA sin límite' : DAILY_AI[plan] + ' consultas de IA/día';
+  const photos = limits.photos ? limits.photos + ' fotos por tarea' : 'tareas solo con texto';
+  const memory = limits.memoryMessages ? limits.memoryMessages + ' mensajes de memoria en /ia' : 'sin memoria en /ia';
+  return ai + ' · ' + photos + ' · ' + memory + ' · ' + limits.reminders + ' recordatorios';
+}
+
+// El menú se entrega como un único mensaje de texto para evitar encabezados separados.
+export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false }) {
+  const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
   const sections = isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
-  const body = [
+  const planRows = ['base', 'pro', 'ultra'].map((key) => {
+    const active = key === plan ? '  ← TU PLAN' : '';
+    return '• ' + PLAN_NAME[key] + ': ' + planSummary(key) + active;
+  });
+  return [
+    '🎓 *NOTHING TSCHOOL*',
+    'v' + version + '  ·  WhatsApp Academic Assistant',
     '━━━━━━━━━━━━━━━━━━━━',
+    '*CREADOR Y PROPIETARIO*',
+    'iAlex',
     '',
-    ...sections.flatMap((s) => [`*${s.title}*`, ...s.lines, '']),
-    TIP
+    '*TU CUENTA*',
+    '• Plan: *' + PLAN_NAME[plan] + '*',
+    '• Rol: ' + role,
+    '• Nivel: ' + level,
+    '',
+    '*PLANES Y LÍMITES*',
+    ...planRows,
+    '',
+    ...sections.flatMap((section) => ['*' + section.title + '*', ...section.lines, '']),
+    TIP,
+    '',
+    '_Consulta /perfil para ver tu suscripción y /info para conocer el proyecto._'
   ].join('\n');
-  return { head, body };
 }
