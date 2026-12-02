@@ -24,7 +24,7 @@
 
 ## ¿Qué es Nothing TSchool?
 
-Nothing TSchool **0.4.61** es un bot académico para WhatsApp diseñado para ayudarte con tareas y estudio. Puede trabajar con texto y fotografías según tu plan, explicar temas, realizar cálculos, investigar y organizar recordatorios.
+**Nothing TSchool** es un asistente académico para WhatsApp desarrollado en Node.js y optimizado para ejecutarse en Termux sobre Android. Integra Google Gemini para ofrecer apoyo educativo mediante texto e imágenes, con herramientas de cálculo, investigación, organización y seguimiento de tareas. Su arquitectura modular permite gestionar funciones, niveles de acceso y servicios desde una sola plataforma.
 
 - **Asistencia académica:** tareas, explicaciones, resúmenes y cuestionarios.
 - **Multimodalidad:** envía fotografías de ejercicios con los planes compatibles.
@@ -93,7 +93,7 @@ Inicia el asistente de configuración:
 npm run setup:ia
 ```
 
-Introduce tu API key de Google AI Studio y confirma el modelo. El README del proyecto recomienda `gemini-3.5-flash-lite`, compatible con imágenes. Protege tu API key: no la publiques ni la compartas.
+Nothing TSchool utiliza **Google Gemini** mediante el endpoint compatible con OpenAI de Google. Ejecuta el asistente, introduce tu API key de Google AI Studio y confirma el modelo configurado (por defecto, `gemini-3.5-flash-lite`, según la configuración actual del proyecto). La integración admite texto e imágenes para los comandos compatibles. Protege tu API key: no la publiques ni la compartas.
 
 Reinicia el bot para aplicar los cambios:
 
@@ -223,6 +223,22 @@ npm start
 ```
 
 Los registros se guardan en `logs/bot.log`. Para mantener el servicio activo, revisa la optimización de batería de Android para Termux y Termux:Boot.
+
+### Comandos útiles para desarrollo
+
+Ejecuta estos comandos desde la carpeta del proyecto:
+
+| Comando | Uso |
+|:--|:--|
+| `npm run check` | Comprueba la estructura y consistencia del proyecto. |
+| `npm test` | Ejecuta las pruebas automatizadas de Node.js. |
+| `npm run audit` | Revisa vulnerabilidades de dependencias de producción. |
+| `npm run status` | Consulta el estado del bot. |
+| `npm stop` | Detiene el proceso administrado por el watchdog. |
+| `npm start` | Inicia el bot y ejecuta el asistente de configuración si hace falta. |
+| `npm run setup:ia` | Configura o cambia la API key y el modelo de Gemini. |
+
+`npm run dev` inicia directamente `index.js` y está pensado para desarrollo; para el uso normal, utiliza `npm start`.
 
 ## Solución de problemas
 
