@@ -58,7 +58,7 @@ Para usar la IA (necesaria para `/tarea`, `/explica`, `/investiga`, `/quiz`, `/r
 npm run setup:ia
 ```
 
-Elige el servicio: **1** OpenAI, **2** Groq o **3** Gemini. Pega tu API key (no se ve mientras la escribes) y confirma el modelo. El modelo debe **aceptar imágenes**. Por defecto: `gpt-4o-mini` (OpenAI) o `gemini-2.5-flash` (Gemini). Después aplica el cambio:
+Pega tu API key de Google AI Studio (no se ve mientras la escribes) y confirma el modelo. Por defecto usa `gemini-2.5-flash`, que acepta fotos. Después aplica el cambio:
 
 ```bash
 npm stop

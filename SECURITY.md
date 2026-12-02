@@ -8,7 +8,7 @@ Repórtala de forma privada con los [avisos de seguridad de GitHub](https://gith
 
 | Servicio | Qué recibe | Cuándo |
 |---|---|---|
-| API de IA (OpenAI, Groq o Gemini, la que configures) | Texto del comando y, en `/tarea`, las fotos que enviaste | Solo al usar `/tarea`, `/explica`, `/investiga`, `/quiz`, `/redacta` o `/ia` |
+| API de IA (Gemini) | Texto del comando y, en `/tarea`, las fotos que enviaste | Solo al usar `/tarea`, `/explica`, `/investiga`, `/quiz`, `/redacta` o `/ia` |
 | Wikipedia (es.wikipedia.org) | El tema de `/investiga` | Solo al usar `/investiga` |
 | MyMemory | El texto de `/traducir` | Solo al usar `/traducir` |
 

@@ -4,7 +4,6 @@ import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { PROVIDERS } from './lib/providers.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ENV_FILE = path.join(ROOT, '.env');
@@ -144,6 +143,12 @@ function hideInput(on) {
 }
 process.on('exit', () => hideInput(false));
 
+// Servicio de IA: Google Gemini (API compatible con OpenAI).
+const GEMINI = {
+  base: 'https://generativelanguage.googleapis.com/v1beta/openai',
+  model: 'gemini-2.5-flash'
+};
+
 async function aiFlow() {
   if (!process.stdin.isTTY) {
     console.error('Ejecuta "npm run setup:ia" directamente desde Termux.');
@@ -153,19 +158,10 @@ async function aiFlow() {
   const env = readEnv();
   const { ask, close } = createAsker();
 
-  console.log('\n  Nothing TSchool · Configuración de IA\n');
-  console.log('  ¿Qué servicio de IA usarás?\n');
-  for (const [k, p] of Object.entries(PROVIDERS)) console.log(`    ${k}) ${p.name}`);
-  console.log('');
-
-  let choice = null;
-  while (!choice) {
-    const answer = ((await ask('  Elige 1, 2 o 3: ')) ?? cancelled()).trim();
-    if (PROVIDERS[answer]) choice = PROVIDERS[answer];
-  }
-  console.log(`\n  ${choice.hint}\n`);
-
+  console.log('\n  Nothing TSchool · Configuración de IA (Gemini)\n');
+  console.log('  Obtén tu API key en Google AI Studio. Acepta fotos, así que /tarea puede leerlas.\n');
   console.log('  La API key no aparece mientras la escribes. Pégala y pulsa Enter.');
+
   hideInput(true);
   let key;
   try {
@@ -179,14 +175,12 @@ async function aiFlow() {
     throw new Error('No escribiste la API key.');
   }
 
-  const current = env.AI_BASE_URL === choice.base && env.AI_MODEL ? env.AI_MODEL : choice.model;
-  const hint = current ? ` (Enter para ${current})` : '';
-  const model = ((await ask(`  Modelo${hint}: `)) ?? cancelled()).trim() || current;
+  const current = env.AI_BASE_URL === GEMINI.base && env.AI_MODEL ? env.AI_MODEL : GEMINI.model;
+  const model = ((await ask(`  Modelo (Enter para ${current}): `)) ?? cancelled()).trim() || current;
   close();
-  if (!model) throw new Error('Escribe el nombre del modelo.');
 
-  writeEnv({ ...env, AI_API_KEY: key, AI_BASE_URL: choice.base, AI_MODEL: model });
-  console.log(`\n  IA configurada: ${choice.name}. Para aplicarla: npm stop && npm start\n`);
+  writeEnv({ ...env, AI_API_KEY: key, AI_BASE_URL: GEMINI.base, AI_MODEL: model });
+  console.log(`\n  IA configurada con Gemini (${model}). Para aplicarla: npm stop && npm start\n`);
 }
 
 const flow = process.argv[2] === 'ai' ? aiFlow : linkFlow;
