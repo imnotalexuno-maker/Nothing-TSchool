@@ -1,4 +1,4 @@
-// Perfil por persona en data/users.json: nivel, primer uso, contadores y consultas de IA del día.
+// Perfil por persona en data/users.json: nivel, uso, contadores y consultas de IA del día.
 import fs from 'fs';
 import path from 'path';
 import { ROOT } from '../paths.js';
@@ -32,16 +32,18 @@ function update(num, change) {
   return profile;
 }
 
+export const hasProfile = (num) => Boolean(load()[num]);
 export const getLevel = (num) => load()[num]?.level || null;
 
 export function setLevel(num, level) {
   update(num, (p) => { p.level = level || null; });
 }
 
-// Cuenta un comando usado y registra el primer día de la persona.
+// Cuenta un comando usado y registra el primer día y la última vez.
 export function touch(num) {
   update(num, (p) => {
     p.firstSeen = p.firstSeen || todayISO();
+    p.lastSeen = new Date().toISOString();
     p.commands = (p.commands || 0) + 1;
   });
 }
@@ -69,11 +71,21 @@ export function consumeAI(num, limit) {
   return result;
 }
 
+// Devuelve una consulta que falló (por ejemplo, la API no respondió). No cuenta contra el cupo.
+export function refundAI(num) {
+  const today = todayISO();
+  update(num, (p) => {
+    if (p.usage?.day === today && p.usage.count > 0) p.usage.count -= 1;
+    if (p.totalAI > 0) p.totalAI -= 1;
+  });
+}
+
 export function getProfile(num) {
   const p = load()[num] || {};
   return {
     level: p.level || null,
     firstSeen: p.firstSeen || null,
+    lastSeen: p.lastSeen || null,
     commands: p.commands || 0,
     totalAI: p.totalAI || 0,
     stickers: p.stickers || 0,

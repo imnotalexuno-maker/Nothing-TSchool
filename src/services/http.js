@@ -49,6 +49,10 @@ export async function postJSON(url, body, headers = {}, timeoutMs = AI_TIMEOUT_M
   });
   const text = await res.text();
   if (text.length > 2_000_000) throw new Error('Respuesta muy grande');
-  if (!res.ok) throw new Error(`La API respondió ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`La API respondió ${res.status}`);
+    err.status = res.status; // para dar un mensaje claro al usuario
+    throw err;
+  }
   return JSON.parse(text);
 }

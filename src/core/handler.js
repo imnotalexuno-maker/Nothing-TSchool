@@ -6,15 +6,15 @@ import * as cfg from '../store/config.js';
 import { aiEnabled } from '../services/ai.js';
 import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
-import { consumeAI, getLevel, touch } from '../store/users.js';
+import { consumeAI, getLevel, refundAI, touch } from '../store/users.js';
 import { addImage } from '../services/inbox.js';
-import { downloadImage, imageSource } from '../services/media.js';
+import { downloadImage } from '../services/media.js';
 import { RateLimiter, jidToNumber, markSent, wasSent } from './security.js';
 import { splitText } from './text.js';
 import { ROOT } from '../paths.js';
 
 const PREFIX = '/';
-const MAX_TEXT = 3000;
+const MAX_TEXT = 6000; // resumen y corrección aceptan textos largos (plan Ultra)
 export const commands = new Map();
 const limiter = new RateLimiter({ max: 8, windowMs: 10_000 }); // anti-spam general
 const aiLimiter = new RateLimiter({ max: 6, windowMs: 60_000 }); // costo de la API
@@ -113,16 +113,31 @@ export async function handleMessage(sock, m) {
   if (cmd.principal && !isPrincipal) return reply('🔒 Solo el dueño del bot puede usar este comando.');
   if (cmd.admin && !isAdmin) return reply('🔒 Comando solo para admins del bot.');
   if (cmd.plan && !planAtLeast(plan, cmd.plan)) {
-    return reply(`🔒 /${cmd.name} es de plan ${PLAN_NAME[cmd.plan]}. Tu plan es ${PLAN_NAME[plan]}. Pide a un admin que te active ${PLAN_NAME[cmd.plan]}.`);
+    return reply(
+      `🔒 /${cmd.name} es de plan ${PLAN_NAME[cmd.plan]}. Tu plan es ${PLAN_NAME[plan]}. ` +
+        `Escribe ${PREFIX}info para ver los planes o pide a un admin que te active ${PLAN_NAME[cmd.plan]}.`
+    );
   }
-  if (cmd.ai) {
-    if (!aiEnabled()) return reply('La IA no está configurada. El dueño debe ejecutar: npm run setup:ia');
-    if (!isPrincipal && !aiLimiter.allow(senderNum)) return reply('⏳ Espera un minuto antes de otra consulta de IA.');
+
+  // La cuota de IA se cobra solo cuando el comando va a llamar a la IA (ctx.useAI).
+  let aiUsed = false;
+  const useAI = async () => {
+    if (!aiEnabled()) {
+      await reply('La IA no está configurada. El dueño debe ejecutar: npm run setup:ia');
+      return false;
+    }
+    if (!isPrincipal && !aiLimiter.allow(senderNum)) {
+      await reply('⏳ Espera un minuto antes de otra consulta de IA.');
+      return false;
+    }
     const quota = consumeAI(senderNum, DAILY_AI[plan]);
     if (!quota.ok) {
-      return reply(`⏳ Llegaste a tus ${quota.limit} consultas de IA de hoy (plan ${PLAN_NAME[plan]}). Se reinician mañana.`);
+      await reply(`⏳ Llegaste a tus ${quota.limit} consultas de IA de hoy (plan ${PLAN_NAME[plan]}). Se reinician mañana.`);
+      return false;
     }
-  }
+    aiUsed = true;
+    return true;
+  };
 
   const contextInfo = contextOf(content);
   const quoted = contextInfo.quotedMessage ? normalizeMessageContent(contextInfo.quotedMessage) : null;
@@ -131,15 +146,16 @@ export async function handleMessage(sock, m) {
     sock, m, jid, isGroup, args,
     argText: args.join(' '),
     content, contextInfo, quoted,
-    senderNum, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
-    prefix: PREFIX, commands, send, reply, replyLong, typing
+    senderNum, principal, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
+    prefix: PREFIX, commands, send, reply, replyLong, typing, useAI
   };
 
   touch(senderNum);
   try {
     await cmd.run(ctx);
   } catch (e) {
-    console.error(`[${cmd.name}] ${e.message}`);
-    await reply('⚠️ No pude completar eso. Intenta de nuevo en un momento.');
+    console.error(`[${cmd.name}] ${e?.message || e}`);
+    if (aiUsed) refundAI(senderNum); // la consulta no salió: no se cobra
+    await reply(e?.userMessage || '⚠️ No pude completar eso. Intenta de nuevo en un momento.');
   }
 }

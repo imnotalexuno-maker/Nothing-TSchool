@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { PLAN_NAME } from '../domain/plans.js';
+import { DAILY_AI, LIMITS, PLAN_NAME, groupCommands, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
 import { ROOT } from '../paths.js';
 
@@ -20,57 +20,55 @@ function loadBanner() {
   return banner;
 }
 
-const section = (title, lines) => [`*${title}*`, ...lines, ''];
+const SECTIONS = [
+  { key: 'base', title: '🟢 *Basic*', note: 'incluido para todos' },
+  { key: 'pro', title: '🔵 *Pro*', note: 'plan Pro o Ultra' },
+  { key: 'ultra', title: '🟣 *Ultra*', note: 'solo plan Ultra' }
+];
+
+// Lo que incluye cada plan, en palabras claras.
+function perksOf(plan) {
+  const l = LIMITS[plan];
+  const ai = DAILY_AI[plan] === Infinity ? 'IA sin límite' : `${DAILY_AI[plan]} consultas de IA al día`;
+  const photos = l.photos ? `/tarea con ${l.photos} fotos` : '/tarea solo texto';
+  const memory = l.memoryMessages ? `/ia recuerda ${l.memoryMessages} mensajes` : null;
+  return [ai, photos, memory, `${l.reminders} recordatorios`].filter(Boolean).join(' · ');
+}
 
 export default {
   name: 'menu',
-  desc: 'Muestra todos los comandos',
+  aliases: ['ayuda', 'help'],
+  desc: 'Todos los comandos, por plan (Basic, Pro, Ultra)',
   async run(ctx) {
     const p = ctx.prefix;
+    const groups = groupCommands(ctx.commands);
     const level = ctx.level ? LEVELS[ctx.level].label : 'sin definir';
-    const text = [
-      '🎓 *Nothing TSchool*',
-      `v${version} · Plan ${PLAN_NAME[ctx.plan]} · Nivel ${level}`,
-      '━━━━━━━━━━━━━━━━━━━━',
-      '',
-      ...section('📝 Tareas y estudio', [
-        `${p}tarea [indicaciones] — resuelve con texto (fotos: Pro)`,
-        `${p}explica <tema> — explícalo paso a paso`,
-        `${p}investiga <tema> — resumen con fuente de Wikipedia`,
-        `${p}quiz <tema> [n] — preguntas de repaso (Pro)`,
-        `${p}redacta <tipo> <tema> — ensayo, resumen, correo… (Pro)`
-      ]),
-      ...section('🧮 Matemáticas', [
-        `${p}calc <expresión> — álgebra, ecuaciones, sistemas y cálculo`,
-        `   ej. ${p}calc x^2-5x+6=0 · ${p}calc x+y=5; x-y=1`
-      ]),
-      ...section('📅 Agenda', [
-        `${p}agenda — tus pendientes`,
-        `${p}agenda add 15/12 <texto> — agrega con fecha`,
-        `${p}agenda done <n> · ${p}agenda del <n>`
-      ]),
-      ...section('🎨 Stickers', [
-        `${p}sticker — foto o video a sticker (animado si es video)`,
-        `${p}sticker nombre: <pack> descripción: <autor>`,
-      ]),
-      ...section('🧰 Utilidades', [
-        `${p}ia <pregunta> — pregunta libre a la IA`,
-        `${p}traducir <de> <a> <texto> — traducción`,
-        `${p}hora [zona] — fecha y hora`,
-        `${p}nivel <primaria|secundaria|bachillerato|universidad>`,
-        `${p}perfil — tu plan, tu uso y tus estadísticas`,
-        `${p}info — qué es el bot, novedades y datos técnicos`,
-        `${p}ping — comprueba que respondo`
-      ]),
-      ...section('👑 Admin', [
-        `${p}status — estado del bot`,
-        `${p}rank add|remove|info admin|pro|ultra <persona>`
-      ]),
-      `💡 Para una tarea con fotos: envía las fotos y luego escribe ${p}tarea.`
-    ].join('\n');
+    const head = [
+      `🎓 *Nothing TSchool* v${version}`,
+      `Tu plan: *${PLAN_NAME[ctx.plan]}* · Nivel: ${level}`
+    ];
+
+    const body = ['━━━━━━━━━━━━━━━━━━━━', ''];
+    for (const { key, title, note } of SECTIONS) {
+      const list = groups[key];
+      if (!list.length) continue;
+      const access = key === 'base' || planAtLeast(ctx.plan, key) ? '✅ incluido en tu plan' : `🔒 requiere ${PLAN_NAME[key]}`;
+      body.push(`${title} · ${note} · ${access}`, `_${perksOf(key)}_`);
+      for (const cmd of list) body.push(`${p}${cmd.name} — ${cmd.desc}`);
+      body.push('');
+    }
+    if (ctx.isAdmin && groups.admin.length) {
+      body.push('🛡️ *Admin*');
+      for (const cmd of groups.admin) body.push(`${p}${cmd.name} — ${cmd.desc}`);
+      body.push('');
+    }
+    body.push(`Planes y límites: ${p}info · Tu perfil: ${p}perfil`);
 
     const video = loadBanner();
-    if (video) await ctx.send({ video, gifPlayback: true, caption: text });
-    else await ctx.reply(text);
+    if (video) {
+      await ctx.send({ video, gifPlayback: true, caption: head.join('\n') });
+      return ctx.replyLong(body.join('\n'));
+    }
+    return ctx.replyLong([...head, ...body].join('\n'));
   }
 };

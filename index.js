@@ -8,6 +8,7 @@ import makeWASocket, {
 import pino from 'pino';
 import { loadCommands, handleMessage } from './src/core/handler.js';
 import { load as loadConfig } from './src/store/config.js';
+import { startReminders } from './src/services/reminders.js';
 
 const logger = pino({ level: 'silent' });
 const PHONE = (process.env.BOT_PHONE || '').replace(/\D/g, '');
@@ -49,7 +50,11 @@ async function start() {
   }
 
   sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-    if (connection === 'open') console.log('Nothing TSchool conectado');
+    if (connection === 'open') {
+      console.log('Nothing TSchool conectado');
+      // Programa los recordatorios pendientes y los envía por esta conexión
+      startReminders((jid, text, mentions) => sock.sendMessage(jid, { text, mentions }));
+    }
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code === DisconnectReason.loggedOut) {

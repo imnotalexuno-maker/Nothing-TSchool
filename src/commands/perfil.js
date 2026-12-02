@@ -1,52 +1,100 @@
-import { DAILY_AI, PLAN_NAME } from '../domain/plans.js';
+import { DAILY_AI, LIMITS, PLAN_NAME } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
-import { daysBetween, todayISO } from '../domain/time.js';
+import { BOT_TZ, daysBetween, formatISO, todayISO } from '../domain/time.js';
 import * as cfg from '../store/config.js';
 import { statsOf } from '../store/agenda.js';
-import { getProfile } from '../store/users.js';
+import { getProfile, hasProfile } from '../store/users.js';
+import { jidToNumber } from '../core/security.js';
+import { audit } from '../services/audit.js';
+
+// A quién se consulta: el número escrito o mencionado. Null = tu propio perfil.
+function targetOf(ctx) {
+  const mention = ctx.contextInfo?.mentionedJid?.[0];
+  if (mention) return jidToNumber(mention);
+  if (!ctx.args[0]) return null; // sin número: tu propio perfil
+  const digits = ctx.args[0].replace(/\D/g, '');
+  return /^\d{8,15}$/.test(digits) ? digits : 'invalid';
+}
+
+function subscriptionText(sub, today) {
+  if (sub.plan === 'base') return 'Basic (gratis)';
+  const origin = sub.source ? ` · por ${sub.source}` : '';
+  if (!sub.until) return `${PLAN_NAME[sub.plan]} · sin vencimiento${origin}`;
+  const left = daysBetween(today, sub.until);
+  const status = left >= 0 ? `quedan ${left} día${left === 1 ? '' : 's'}` : 'vencido';
+  return `${PLAN_NAME[sub.plan]} · vence ${formatISO(sub.until)} (${status})${origin}`;
+}
+
+function includesText(plan) {
+  const l = LIMITS[plan];
+  const ai = DAILY_AI[plan] === Infinity ? 'IA sin límite' : `${DAILY_AI[plan]} consultas de IA al día`;
+  const photos = l.photos ? `${l.photos} fotos en /tarea` : 'solo texto en /tarea';
+  const memory = l.memoryMessages ? `memoria de ${l.memoryMessages} mensajes en /ia` : 'sin memoria en /ia';
+  return `${ai} · ${photos} · ${memory} · ${l.reminders} recordatorios`;
+}
+
+const fmtDateTime = (iso) =>
+  new Date(iso).toLocaleString('es-MX', {
+    timeZone: BOT_TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+  });
 
 export default {
   name: 'perfil',
   aliases: ['profile'],
-  desc: 'Tu perfil: plan, nivel, uso y estadísticas',
+  desc: 'Tu perfil y tu suscripción (admin: /perfil <número>)',
+  usage: '[número]',
   async run(ctx) {
-    const p = getProfile(ctx.senderNum);
-    const agenda = statsOf(ctx.senderNum);
-    const limit = DAILY_AI[ctx.plan];
+    const target = targetOf(ctx);
+    if (target === 'invalid') return ctx.reply(`Escribe un número con código de país. Ej: ${ctx.prefix}perfil 5215512345678`);
+    const other = target !== null;
+    if (other && !ctx.isAdmin) return ctx.reply('🔒 Solo el dueño o un admin puede ver el perfil de otra persona.');
 
-    const roles = [
-      ctx.isPrincipal && 'dueño',
-      cfg.hasRole('admin', ctx.senderNum) && 'admin',
-      cfg.hasRole('pro', ctx.senderNum) && 'Pro',
-      cfg.hasRole('ultra', ctx.senderNum) && 'Ultra'
-    ].filter(Boolean);
+    const num = other ? target : ctx.senderNum;
+    const isOwner = other ? num === ctx.principal : ctx.isPrincipal;
+    if (other && num !== ctx.principal && !hasProfile(num) && cfg.subscriptionOf(num).plan === 'base') {
+      return ctx.reply(`No hay datos de ${num}: esa persona no ha usado el bot.`);
+    }
+    if (other) await audit('admin.log', `perfil actor=${ctx.senderNum} target=${num}`).catch(() => {});
 
-    const since = p.firstSeen
-      ? `${p.firstSeen} (hace ${daysBetween(p.firstSeen, todayISO())} días)`
-      : 'hoy';
+    const today = todayISO();
+    const sub = cfg.subscriptionOf(num, isOwner, today);
+    const p = getProfile(num);
+    const agenda = statsOf(num);
+    const aiLimit = DAILY_AI[sub.plan];
 
-    await ctx.reply(
-      [
-        '👤 *Tu perfil*',
-        '━━━━━━━━━━━━━━━━━━━━',
-        '',
-        '*Cuenta*',
-        `• Plan: ${PLAN_NAME[ctx.plan]}`,
-        `• Roles: ${roles.length ? roles.join(', ') : 'ninguno extra'}`,
-        `• Nivel: ${p.level ? LEVELS[p.level].label : 'sin definir (/nivel)'}`,
-        `• En el bot desde: ${since}`,
-        '',
-        '*Hoy*',
-        `• Consultas de IA: ${p.usageToday}/${limit === Infinity ? '∞' : limit}`,
-        '',
-        '*Historial*',
-        `• Comandos usados: ${p.commands}`,
-        `• Consultas de IA: ${p.totalAI}`,
-        `• Stickers creados: ${p.stickers}`,
-        '',
-        '*Agenda*',
-        `• Pendientes: ${agenda.pending} · Hechas: ${agenda.done}`
-      ].join('\n')
-    );
+    const roles = [];
+    if (isOwner) roles.push('dueño');
+    if (cfg.hasRole('admin', num, today)) roles.push('admin');
+    if (cfg.hasRole('pro', num, today)) roles.push('Pro');
+    if (cfg.hasRole('ultra', num, today)) roles.push('Ultra');
+
+    const level = p.level ? LEVELS[p.level].label : 'sin definir (/nivel)';
+    const since = p.firstSeen ? formatISO(p.firstSeen) : 'hoy';
+    const lastSeen = p.lastSeen ? fmtDateTime(p.lastSeen) : 'ahora';
+
+    const text = [
+      other ? `👤 *Perfil de ${num}*` : '👤 *Tu perfil*',
+      '━━━━━━━━━━━━━━━━━━━━',
+      '',
+      '*Suscripción*',
+      `• Plan: ${subscriptionText(sub, today)}`,
+      `• Incluye: ${includesText(sub.plan)}`,
+      '',
+      '*Cuenta*',
+      `• Roles: ${roles.length ? roles.join(', ') : 'ninguno extra'}`,
+      `• Nivel: ${level}`,
+      `• Desde: ${since} · Última vez: ${lastSeen}`,
+      '',
+      '*Hoy*',
+      `• Consultas de IA: ${p.usageToday}/${aiLimit === Infinity ? '∞' : aiLimit}`,
+      '',
+      '*Historial*',
+      `• Comandos usados: ${p.commands} · Consultas de IA: ${p.totalAI} · Stickers: ${p.stickers}`,
+      '',
+      '*Agenda*',
+      `• Pendientes: ${agenda.pending} · Hechas: ${agenda.done}`
+    ];
+    if (other) text.push('', '_Vista de admin. Queda registrada en logs/admin.log._');
+    return ctx.reply(text.join('\n'));
   }
 };

@@ -3,6 +3,33 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.60] - 2026-12-02
+
+### Añadido
+- Planes **Basic**, **Pro** y **Ultra** con límites claros (`src/domain/plans.js`). `/menu` muestra una sección por plan, con un 🔒 en lo que tu plan no incluye.
+- Suscripciones con vencimiento: `/rank add pro @persona 30` (30 días). `/rank info` muestra cuándo vence cada rol.
+- `/perfil <número>`: los admins ven el perfil y la suscripción de otra persona. Cada consulta queda en `logs/admin.log`.
+- `/perfil` muestra su plan, lo que incluye, de dónde viene la suscripción y cuándo vence.
+- `/resumen` (Pro): resume un texto o el mensaje al que respondes.
+- `/corregir` (Ultra): corrige tus respuestas con nota y retroalimentación.
+- `/estudio <DD/MM> <tema>` (Ultra): plan de estudio hasta una fecha. Las sesiones se agregan a tu agenda.
+- `/promedio`: promedio de calificaciones de 0 a 10, con peso opcional.
+- `/convertir`: longitud, masa, volumen, tiempo, datos y temperatura.
+- `/faltan <DD/MM> <evento>`: cuenta regresiva a un examen o entrega.
+- `/recordar <tiempo> <texto>`: recordatorios (hasta 24 h). Se guardan en `data/reminders.json` y sobreviven reinicios.
+- `/ia` recuerda la charla de los últimos 15 minutos en Pro y Ultra. `/ia borrar` la olvida.
+- `/calc` resuelve con IA y muestra el procedimiento, verificado con la calculadora. `/calc rapido` usa solo la calculadora.
+- Alias `/ayuda` para `/menu`.
+
+### Cambiado
+- El plan Base se llama **Basic**.
+- `/tarea` con fotos: 4 en Pro y 8 en Ultra.
+- La IA da mensajes claros cuando falla (modelo no disponible, API key inválida, tiempo agotado, saturación).
+- Las consultas de IA que fallan no cuentan contra el límite diario.
+- Las respuestas siguen reglas de formato para WhatsApp. `/calc` y `/tarea` usan temperatura baja para ser más exactas.
+- `npm run setup:ia` propone `gemini-3.5-flash-lite` (el anterior, `gemini-2.5-flash`, ya no está disponible para cuentas nuevas).
+- Los comandos de IA cobran la consulta solo cuando la van a usar.
+
 ## [0.4.15] - 2026-12-01
 
 ### Añadido

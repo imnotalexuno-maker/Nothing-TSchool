@@ -50,15 +50,15 @@ Los avisos `npm warn allow-scripts` son normales; no son errores.
 
 - Escribe `/tarea` y el enunciado, o envía las fotos y luego `/tarea`. También puedes poner `/tarea` en el pie de la foto.
 - Elige tu nivel con `/nivel secundaria` (primaria, secundaria, bachillerato o universidad). Las explicaciones se adaptan.
-- `/menu` muestra todos los comandos. `/perfil` (o `/profile`) muestra tu plan, tu uso y tus estadísticas. `/info` explica el bot, sus novedades y su arquitectura.
+- `/menu` muestra los comandos de cada plan. `/perfil` (o `/profile`) muestra tu plan, tu suscripción y tu uso. `/info` explica el bot, los planes y la privacidad.
 
-Para usar la IA (necesaria para `/tarea`, `/explica`, `/investiga`, `/quiz`, `/redacta` e `/ia`):
+Para usar la IA (necesaria para `/tarea`, `/explica`, `/investiga`, `/quiz`, `/redacta`, `/resumen`, `/corregir`, `/estudio`, `/ia` y `/calc`):
 
 ```bash
 npm run setup:ia
 ```
 
-Pega tu API key de Google AI Studio (no se ve mientras la escribes) y confirma el modelo. Por defecto usa `gemini-2.5-flash`, que acepta fotos. Después aplica el cambio:
+Pega tu API key de Google AI Studio (no se ve mientras la escribes) y confirma el modelo. Por defecto usa `gemini-3.5-flash-lite`, que acepta fotos. Después aplica el cambio:
 
 ```bash
 npm stop
@@ -84,79 +84,80 @@ Si hay cambios locales en archivos del proyecto, no se actualiza. Revísalos con
 
 ## Planes
 
-| | Base | Pro | Ultra |
+Hay tres planes: **Basic** (gratis para todos), **Pro** y **Ultra**. El dueño asigna Pro y Ultra con `/rank`, y pueden tener fecha de vencimiento. El dueño y los admins tienen Ultra.
+
+| | Basic | Pro | Ultra |
 |---|---|---|---|
 | Consultas de IA al día | 10 | 60 | Sin límite |
 | `/tarea` con texto | ✅ | ✅ | ✅ |
-| `/tarea` con fotos | — | ✅ | ✅ |
-| `/quiz`, `/redacta` | — | ✅ | ✅ |
+| `/tarea` con fotos | — | 4 fotos | 8 fotos |
+| `/ia` con memoria (15 min) | — | 6 mensajes | 12 mensajes |
+| `/quiz`, `/redacta`, `/resumen` | — | ✅ | ✅ |
+| `/corregir`, `/estudio` | — | — | ✅ |
+| Recordatorios activos | 3 | 20 | 100 |
 
-El dueño y los admins tienen plan Ultra. Ultra incluye todo lo de Pro.
+Las consultas de IA que fallan no cuentan contra tu límite.
+
+`/menu` muestra los comandos por plan, con un 🔒 en los que tu plan no incluye. `/info` tiene los límites completos.
 
 ## Comandos
 
-**Tareas y estudio**
+**🟢 Basic (para todos)**
 
 | Comando | Descripción |
 |---|---|
-| `/tarea [indicaciones]` | Resuelve con texto o fotos (fotos: Pro). Las fotos recientes se usan solas |
+| `/tarea [indicaciones]` | Resuelve una tarea con texto. Con fotos: Pro y Ultra |
 | `/explica <tema>` | Idea principal, ejemplo y error común |
 | `/investiga <tema>` | Resumen con fuente de Wikipedia (también `/investigar`) |
-| `/quiz <tema> [n]` | Preguntas de opción múltiple con respuestas, de 3 a 8 (Pro) |
-| `/redacta <tipo> <tema>` | `ensayo`, `resumen`, `introduccion`, `conclusion` o `correo` (Pro) |
+| `/ia <pregunta>` | Pregunta libre a la IA. `/ia borrar` olvida la charla |
+| `/calc <problema>` | Resuelve con IA y muestra el procedimiento. Sin IA y al instante: `/calc rapido <expresión>` |
+| `/promedio 8 9 7.5` | Promedio de calificaciones de 0 a 10. Con peso: `/promedio 8:30 9:20` |
+| `/convertir 5 km mi` | Convierte longitud, masa, volumen, tiempo, datos y temperatura (`100 C F`) |
+| `/faltan 15/12 Examen` | Cuenta regresiva a un examen o entrega |
+| `/recordar 30 min estudiar` | Recordatorio en 24 horas como máximo. `/recordar lista` y `/recordar borrar <id>` |
+| `/agenda` · `/agenda add 15/12 <texto>` · `/agenda done <n>` · `/agenda del <n>` | Tus tareas con fecha |
+| `/sticker` | Foto o video a sticker (el video se vuelve animado, máx. 8 s). Con `nombre:` y `descripción:` |
+| `/nivel primaria\|secundaria\|bachillerato\|universidad` | Tu nivel educativo: ajusta las explicaciones |
+| `/traducir <de> <a> <texto>` | Traducción (`/traducir es en Hola`) |
+| `/hora [zona]` | Fecha y hora (`/hora America/Bogota`) |
+| `/perfil` (`/profile`) | Tu plan, tu suscripción, tu uso y tus estadísticas |
+| `/info` | Qué es el bot, planes, novedades y privacidad |
+| `/menu` (`/ayuda`) | Lista de comandos por plan |
+| `/ping` | Comprueba que el bot responde |
 
-**Matemáticas** (`/calc`)
+**🔵 Pro** (incluye todo lo de Basic)
+
+| Comando | Descripción |
+|---|---|
+| `/tarea` con fotos | Hasta 4 fotos: envíalas y luego escribe `/tarea`, o pon `/tarea` en el pie de una foto |
+| `/quiz <tema> [n]` | Preguntas de opción múltiple con respuestas, de 3 a 8 |
+| `/redacta <tipo> <tema>` | `ensayo`, `resumen`, `introduccion`, `conclusion` o `correo` |
+| `/resumen <texto>` | Resume un texto, o el mensaje al que respondes con `/resumen` |
+| `/ia` con memoria | `/ia` recuerda la charla de los últimos 15 minutos |
+
+**🟣 Ultra** (incluye todo lo de Pro)
+
+| Comando | Descripción |
+|---|---|
+| `/corregir [tema]` + tus respuestas | Corrige cada respuesta con nota y te dice qué mejorar. Puedes pegar las respuestas en líneas o responder a un mensaje |
+| `/estudio 15/12 <tema>` | Plan de estudio hasta esa fecha. Las sesiones se agregan a tu agenda |
+
+**🛡️ Admin (dueño y admins)**
+
+| Comando | Descripción |
+|---|---|
+| `/perfil <número>` | Perfil y suscripción de otra persona. Se registra en `logs/admin.log` |
+| `/rank add\|remove\|info admin\|pro\|ultra <persona> [días]` | Roles y suscripciones. Con días, la suscripción vence (`/rank add pro @persona 30`). Solo el dueño da o quita `admin` |
+| `/status` | Estado del bot |
+
+**Calculadora**
 
 | Ejemplo | Resultado |
 |---|---|
-| `/calc 2+3*4` | Operaciones con precedencia, `÷`, `•`, `×`, `%`, `^`, `²`, `³`, `!` |
-| `/calc √16 + π` | Raíces y constantes |
-| `/calc sin(30°)` | Trigonometría (`°` convierte a grados) |
-| `/calc log(8,2)`, `ln(e)` | Logaritmos |
-| `/calc C(5,2)`, `P(5,2)` | Combinaciones y permutaciones |
-| `/calc 2x+3=7` | Ecuaciones de una incógnita, incluidas cuadráticas y complejas |
-| `/calc x+y=5; x-y=1` | Sistemas de hasta 3 incógnitas |
-| `/calc 2x+y=5 en y=1` | Dar valores antes de resolver |
-| `/calc 3 >= 2`, `2 ≠ 3` | Comparaciones |
-| `/calc derivada(x^2, x, 3)` | Derivada en un punto |
-| `/calc integral(x^2, x, 0, 1)` | Integral definida |
-| `/calc suma(k, k, 1, 10)` | Sumatoria |
-
-**Agenda**
-
-| Comando | Descripción |
-|---|---|
-| `/agenda` | Tus pendientes, de la más cercana a la más lejana |
-| `/agenda add 15/12 <texto>` | Agrega con fecha (`DD/MM` o `AAAA-MM-DD`). Sin fecha también sirve |
-| `/agenda done <n>` / `/agenda del <n>` | Marca como hecha o borra, según el número de la lista |
-
-**Stickers**
-
-| Comando | Descripción |
-|---|---|
-| `/sticker` | Foto o video a sticker. Un video se vuelve sticker animado (máx. 8 s). Envíalo con el comando en el pie, o responde a uno |
-| `/sticker nombre: Mi pack descripción: Mi nombre` | Igual, con nombre del pack y autor. También sirve `/sticker Mi pack \| Mi nombre` |
-
-
-**Cuenta y utilidades**
-
-| Comando | Descripción |
-|---|---|
-| `/nivel primaria\|secundaria\|bachillerato\|universidad` | Tu nivel educativo |
-| `/perfil` (`/profile`) | Tu plan, roles, nivel, uso de IA, stickers creados y agenda |
-| `/info` | Qué es el bot, novedades, planes, arquitectura y privacidad |
-| `/ia <pregunta>` | Pregunta libre a la IA |
-| `/traducir <de> <a> <texto>` | Traducción (`/traducir es en Hola`) |
-| `/hora [zona]` | Fecha y hora (`/hora America/Bogota`) |
-| `/menu` | Lista de comandos, con banner |
-| `/ping` | Comprueba que el bot responde |
-
-**Admin**
-
-| Comando | Descripción |
-|---|---|
-| `/status` | Estado del bot |
-| `/rank add\|remove\|info admin\|pro\|ultra <persona>` | Roles. Solo el dueño da o quita `admin`; un admin puede dar Pro y Ultra |
+| `/calc 2x+3=7` | Resuelve con procedimiento |
+| `/calc ¿cuántos litros caben en un tanque de 2 m × 3 m × 0.5 m?` | Problemas escritos: la IA los resuelve |
+| `/calc rapido sin(30°)` | Calculadora sin IA: `√`, `π`, `÷`, `%`, `^`, `!`, logaritmos, `C(5,2)`, sistemas, derivadas e integrales |
+| `/calc rapido x+y=5; x-y=1` | Sistemas de hasta 3 incógnitas |
 
 El dueño es la cuenta vinculada al bot. Cada cambio de rol queda registrado en `logs/roles.log`.
 
@@ -187,8 +188,11 @@ Los registros quedan en `logs/bot.log`. Quita la optimización de batería de Te
 | `npm run update` dice que hay cambios locales | Revisa con `git status`. No edites archivos del proyecto |
 | `npm start` pide vincular otra vez | Se cerró la sesión en WhatsApp. Ejecuta `rm -rf session` y luego `npm start` |
 | `/tarea` dice que la IA no está configurada | Ejecuta `npm run setup:ia` |
-| `/tarea` no responde con fotos | Revisa que tu plan sea Pro y que el modelo acepte imágenes. Las fotos deben pesar menos de 4 MB |
-| `/tarea` dice que tu IA está en límite | Tu plan tiene un máximo diario. Revísalo con `/perfil` |
+| `/tarea` no responde con fotos | Revisa que tu plan sea Pro o Ultra y que el modelo acepte imágenes. Las fotos deben pesar menos de 4 MB |
+| `/tarea` dice que llegaste a tu límite de IA | Tu plan tiene un máximo diario. Revísalo con `/perfil`. Las consultas que fallan no cuentan |
+| La IA responde "modelo no disponible" o 404 | Ejecuta `npm run setup:ia` y usa el modelo recomendado (`gemini-3.5-flash-lite`) |
+| `/perfil <número>` dice que es solo para admins | Esa vista es del dueño y los admins. Tu propio perfil siempre está disponible con `/perfil` |
+| Un recordatorio no llegó | El bot debe estar conectado a la hora indicada. Revisa con `/recordar lista` |
 | El bot no arranca solo al reiniciar | Instala Termux:Boot desde la misma fuente que Termux y ábrelo una vez |
 | La terminal no responde | Pulsa `Ctrl + C` y repite el comando |
 

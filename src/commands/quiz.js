@@ -5,7 +5,6 @@ export default {
   name: 'quiz',
   desc: 'Crea preguntas de repaso con respuestas',
   usage: '<tema> [número de preguntas, 3 a 8]',
-  ai: true,
   plan: 'pro',
   async run(ctx) {
     const words = clean(ctx.argText, 200).split(/\s+/).filter(Boolean);
@@ -15,6 +14,7 @@ export default {
     const topic = words.join(' ');
     if (!topic) return ctx.reply(`Uso: ${ctx.prefix}quiz <tema> [preguntas]\nEj: ${ctx.prefix}quiz Ley de Ohm 5`);
 
+    if (!(await ctx.useAI())) return;
     ctx.typing();
     const answer = await askAI({
       level: ctx.level,

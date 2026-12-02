@@ -13,7 +13,6 @@ export default {
   name: 'redacta',
   desc: 'Redacta un ensayo, resumen, introducción, conclusión o correo',
   usage: '<tipo> <tema>',
-  ai: true,
   plan: 'pro',
   async run(ctx) {
     const [type = '', ...rest] = ctx.args;
@@ -24,6 +23,7 @@ export default {
         `Uso: ${ctx.prefix}redacta <tipo> <tema>\nTipos: ${Object.keys(TYPES).join(', ')}\nEj: ${ctx.prefix}redacta correo pedir prórroga de la tarea`
       );
     }
+    if (!(await ctx.useAI())) return;
     ctx.typing();
     const answer = await askAI({
       level: ctx.level,

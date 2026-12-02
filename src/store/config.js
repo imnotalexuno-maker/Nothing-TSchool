@@ -1,19 +1,27 @@
-// Roles del bot, guardados en data/config.json. El dueño es la cuenta vinculada (no se guarda aquí).
-//   admin: administra el bot (estado y gestión de Pro y Ultra); solo el dueño da o quita admin.
-//   pro:   funciones Pro (fotos en /tarea, /quiz, /redacta) y más consultas de IA al día.
-//   ultra: todo lo Pro, sin límite diario. Ultra prevalece sobre Pro.
+// Roles y suscripciones del bot, guardados en data/config.json.
+// El dueño es la cuenta vinculada (no se guarda aquí) y siempre tiene plan Ultra.
+//   admin: administra el bot; solo el dueño da o quita admin.
+//   pro:   plan Pro (fotos en /tarea, /quiz, /redacta, /resumen y más consultas de IA).
+//   ultra: plan Ultra (todo lo Pro, sin límite de IA y /corregir, /estudio).
+// Cada rol puede tener fecha de vencimiento ("until", AAAA-MM-DD). Sin fecha = sin vencimiento.
 import fs from 'fs';
 import path from 'path';
 import { ROOT } from '../paths.js';
+import { todayISO } from '../domain/time.js';
 
 const DIR = path.join(ROOT, 'data');
 const FILE = path.join(DIR, 'config.json');
 const NUM_RE = /^\d{8,15}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const ROLES = ['admin', 'pro', 'ultra'];
 
-let state = { admin: [], pro: [], ultra: [] };
+let state = { admin: [], pro: [], ultra: [], until: {} };
 
 const clean = (list) => (Array.isArray(list) ? list.filter((n) => NUM_RE.test(n)) : []);
+const keyOf = (role, num) => `${role}:${num}`;
+
+// Un rol vence al final de su fecha. Sin fecha, no vence.
+export const isActive = (until, today = todayISO()) => !until || until >= today;
 
 export function load() {
   try {
@@ -22,10 +30,17 @@ export function load() {
     state = {
       admin: clean(raw.admin || raw.admins),
       pro: clean(raw.pro),
-      ultra: clean(raw.ultra)
+      ultra: clean(raw.ultra),
+      until: {}
     };
+    for (const [key, date] of Object.entries(raw.until || {})) {
+      const [role, num] = key.split(':');
+      if (ROLES.includes(role) && NUM_RE.test(num) && DATE_RE.test(date) && state[role].includes(num)) {
+        state.until[key] = date;
+      }
+    }
   } catch {
-    state = { admin: [], pro: [], ultra: [] };
+    state = { admin: [], pro: [], ultra: [], until: {} };
   }
   return state;
 }
@@ -39,22 +54,44 @@ function save() {
 
 export const get = () => state;
 
-// Cambia un rol. Devuelve false si no hubo cambio.
-export function setRole(role, num, on) {
+// Da o quita un rol. Con `on` y una fecha, también cambia el vencimiento.
+// Devuelve false si no hubo ningún cambio.
+export function setRole(role, num, on, until = null) {
   if (!ROLES.includes(role) || !NUM_RE.test(num)) return false;
-  const list = state[role];
-  const has = list.includes(num);
-  if (on === has) return false;
-  state[role] = on ? [...list, num] : list.filter((n) => n !== num);
+  if (until && !DATE_RE.test(until)) return false;
+  const key = keyOf(role, num);
+  const has = state[role].includes(num);
+  const prev = state.until[key] || null;
+
+  if (on) {
+    if (has && prev === until) return false;
+    if (!has) state[role] = [...state[role], num];
+    if (until) state.until[key] = until;
+    else delete state.until[key];
+  } else {
+    if (!has) return false;
+    state[role] = state[role].filter((n) => n !== num);
+    delete state.until[key];
+  }
   save();
   return true;
 }
 
-export const hasRole = (role, num) => state[role].includes(num);
+// Fecha de vencimiento del rol, o null si no vence (o no lo tiene).
+export const roleUntil = (role, num) => state.until[keyOf(role, num)] || null;
 
-// Plan efectivo: "ultra", "pro" o "base". El dueño y los admins tienen plan Ultra.
-export function planOf(num, isPrincipal = false) {
-  if (isPrincipal || hasRole('admin', num) || hasRole('ultra', num)) return 'ultra';
-  if (hasRole('pro', num)) return 'pro';
-  return 'base';
+// Tiene el rol y no ha vencido.
+export const hasRole = (role, num, today = todayISO()) =>
+  state[role].includes(num) && isActive(roleUntil(role, num), today);
+
+// Suscripción efectiva: plan, de dónde viene y hasta cuándo.
+export function subscriptionOf(num, isPrincipal = false, today = todayISO()) {
+  if (isPrincipal) return { plan: 'ultra', source: 'dueño', until: null };
+  if (hasRole('admin', num, today)) return { plan: 'ultra', source: 'admin', until: roleUntil('admin', num) };
+  if (hasRole('ultra', num, today)) return { plan: 'ultra', source: 'Ultra', until: roleUntil('ultra', num) };
+  if (hasRole('pro', num, today)) return { plan: 'pro', source: 'Pro', until: roleUntil('pro', num) };
+  return { plan: 'base', source: null, until: null };
 }
+
+// Plan efectivo: "ultra", "pro" o "base".
+export const planOf = (num, isPrincipal = false) => subscriptionOf(num, isPrincipal).plan;

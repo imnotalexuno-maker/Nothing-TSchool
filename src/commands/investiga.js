@@ -31,10 +31,10 @@ export default {
   aliases: ['investigar'],
   desc: 'Resume un tema con fuente de Wikipedia',
   usage: '<tema>',
-  ai: true,
   async run(ctx) {
     const topic = clean(ctx.argText, 120);
     if (!topic) return ctx.reply(`Uso: ${ctx.prefix}investiga <tema>\nEj: ${ctx.prefix}investiga Revolución mexicana`);
+    if (!(await ctx.useAI())) return;
     ctx.typing();
 
     const wiki = await wikiSummary(topic);

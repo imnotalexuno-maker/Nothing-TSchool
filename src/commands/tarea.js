@@ -2,9 +2,9 @@ import { askAI, TUTOR } from '../services/ai.js';
 import { takeImages } from '../services/inbox.js';
 import { downloadImage, imageSource } from '../services/media.js';
 import { clean } from '../core/security.js';
-import { planAtLeast } from '../domain/plans.js';
+import { LIMITS } from '../domain/plans.js';
 
-const PRO_PHOTOS = '📸 Resolver tareas con fotos es de plan Pro. Escríbeme la tarea en texto, o pide a un admin que te active Pro.';
+const PRO_PHOTOS = '📸 Resolver tareas con fotos es de plan Pro o Ultra. Escríbeme la tarea en texto, o pide a un admin que te active Pro.';
 
 const SYSTEM = [
   TUTOR,
@@ -16,23 +16,22 @@ const SYSTEM = [
 
 export default {
   name: 'tarea',
-  desc: 'Resuelve una tarea con texto y/o fotos',
-  usage: '[indicaciones] (con fotos enviadas antes o en el mismo mensaje)',
-  ai: true,
+  desc: 'Resuelve una tarea con texto (con fotos en Pro y Ultra)',
+  usage: '[indicaciones]',
   async run(ctx) {
     const text = clean(ctx.argText, 2500);
-    const pro = planAtLeast(ctx.plan, 'pro');
+    const maxPhotos = LIMITS[ctx.plan].photos;
 
-    // Prioridad: foto en este mensaje o citada; si no hay, las fotos recientes del buzón.
-    let images = [];
     const src = imageSource(ctx);
-    if (src && !pro) return ctx.reply(PRO_PHOTOS);
+    if (src && maxPhotos === 0) return ctx.reply(PRO_PHOTOS);
+    const current = [];
     if (src) {
       const img = await downloadImage(ctx.sock, src).catch(() => null);
-      if (img) images = [img];
+      if (img) current.push(img);
     }
-    const inbox = takeImages(ctx.senderNum); // se vacía siempre; solo se usa en Pro
-    if (!images.length && pro) images = inbox;
+    // Fotos recientes del buzón (se vacía siempre) más la foto de este mensaje, sin pasar el límite del plan.
+    const inbox = takeImages(ctx.senderNum, maxPhotos);
+    const images = [...inbox.slice(0, Math.max(0, maxPhotos - current.length)), ...current];
 
     if (!text && !images.length) {
       return ctx.reply(
@@ -43,6 +42,7 @@ export default {
       );
     }
 
+    if (!(await ctx.useAI())) return;
     const n = images.length;
     await ctx.reply(n ? `📸 Recibí ${n === 1 ? 'la foto' : `${n} fotos`}. Ya la estoy resolviendo.` : '✍️ Ya la estoy resolviendo.');
     ctx.typing();
@@ -50,7 +50,7 @@ export default {
     const prompt = text
       ? `Indicaciones de la persona: ${text}${n ? '\nLa tarea está en las fotos.' : ''}`
       : 'La tarea está en las fotos. Resuélvela.';
-    const answer = await askAI({ system: SYSTEM, level: ctx.level, text: prompt, images, maxTokens: 1500 });
+    const answer = await askAI({ system: SYSTEM, level: ctx.level, text: prompt, images, maxTokens: 1500, temperature: 0.3 });
     await ctx.replyLong(answer);
   }
 };

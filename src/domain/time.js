@@ -29,3 +29,27 @@ export function parseDate(input, now = new Date()) {
   if (Number.isNaN(check.getTime()) || check.toISOString().slice(0, 10) !== iso) return null;
   return iso;
 }
+
+// "YYYY-MM-DD" -> "DD/MM/YYYY".
+export function formatISO(iso) {
+  return `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+}
+
+// Suma días a una fecha "YYYY-MM-DD".
+export function addDays(iso, days) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// Texto de cuenta regresiva a una fecha "YYYY-MM-DD".
+export function countdownText(due, label, today = todayISO()) {
+  const d = daysBetween(today, due);
+  const what = label ? ` para ${label}` : '';
+  const when = `(${formatISO(due)})`;
+  if (d === 0) return `📅 ¡Es *hoy*${what}! ${when}`;
+  if (d === 1) return `📅 Es *mañana*${what}. ${when}`;
+  if (d > 1) return `⏳ Faltan *${d} días*${what}. ${when}`;
+  const ago = -d;
+  return `📅 Ya pasó${what}, hace ${ago} día${ago === 1 ? '' : 's'}. ${when}`;
+}
