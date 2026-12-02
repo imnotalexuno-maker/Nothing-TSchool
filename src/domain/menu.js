@@ -14,7 +14,7 @@ export const SECTIONS = [
   ]},
   { title: '🧮 Matemáticas', lines: [
     '/calc <problema o expresión> — resuelve con IA y muestra el procedimiento',
-    '   Ej. /calc x^2-5x+6=0 · /calc rapido x+y=5; x-y=1 (sin IA)',
+    'Ej. /calc x^2-5x+6=0 · /calc rapido x+y=5; x-y=1 (sin IA)',
     '/promedio 8 9 7.5 — promedio de calificaciones (peso: 8:30)',
     '/convertir 5 km mi — longitud, masa, volumen, tiempo, datos y temperatura'
   ]},
@@ -55,7 +55,24 @@ function planSummary(plan) {
   return ai + ' · ' + photos + ' · ' + memory + ' · ' + limits.reminders + ' recordatorios';
 }
 
-// El menú se entrega como un único mensaje de texto para evitar encabezados separados.
+// Texto compacto para la descripción de la imagen: todo viaja en el mismo mensaje.
+export function renderMenuCaption({ version, plan, level, isAdmin, isPrincipal = false }) {
+  const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
+  const rows = ['base', 'pro', 'ultra'].map((key) => {
+    const active = key === plan ? ' ← TU PLAN' : '';
+    return PLAN_NAME[key] + ': ' + planSummary(key) + active;
+  });
+  return [
+    '🎓 NOTHING TSCHOOL · v' + version,
+    'TU CUENTA',
+    'Plan: ' + PLAN_NAME[plan] + ' · Rol: ' + role + ' · Nivel: ' + level,
+    'PLANES Y LÍMITES',
+    ...rows,
+    'Consulta /perfil para tu cuenta y /info para conocer el proyecto.'
+  ].join('\n');
+}
+
+// Versión de texto alternativa si el póster no está disponible.
 export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false }) {
   const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
   const sections = isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
@@ -66,9 +83,6 @@ export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false 
   return [
     '🎓 *NOTHING TSCHOOL*',
     'v' + version + '  ·  WhatsApp Academic Assistant',
-    '━━━━━━━━━━━━━━━━━━━━',
-    '*CREADOR Y PROPIETARIO*',
-    'iAlex',
     '',
     '*TU CUENTA*',
     '• Plan: *' + PLAN_NAME[plan] + '*',
@@ -80,6 +94,9 @@ export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false 
     '',
     ...sections.flatMap((section) => ['*' + section.title + '*', ...section.lines, '']),
     TIP,
+    '',
+    '*CREADOR Y PROPIETARIO:* iAlex',
+    '*ASISTENTES DE DESARROLLO:* ChatGPT · Claude',
     '',
     '_Consulta /perfil para ver tu suscripción y /info para conocer el proyecto._'
   ].join('\n');
