@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calc, runMath } from '../lib/calc.js';
+import { calc, runMath } from '../src/domain/calc.js';
 
 test('respeta precedencia y paréntesis', () => {
   assert.equal(calc('2+3*4'), 14);

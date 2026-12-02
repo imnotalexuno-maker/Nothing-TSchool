@@ -1,7 +1,7 @@
 // IA: cualquier API compatible con OpenAI que acepte imágenes (OpenAI, Groq con modelo de visión, etc.).
 // La configura el dueño con `npm run setup:ia`.
 import { postJSON } from './http.js';
-import { levelPrompt } from './levels.js';
+import { levelPrompt } from '../domain/levels.js';
 
 const DEFAULT_BASE = 'https://api.openai.com/v1';
 const DEFAULT_MODEL = 'gpt-4o-mini';

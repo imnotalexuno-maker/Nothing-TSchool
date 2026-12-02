@@ -22,7 +22,7 @@ Los videos e imágenes para stickers se convierten con ffmpeg en una carpeta tem
 | `.env` | Número del bot, método de vinculación y API key | 600 |
 | `data/agenda.json` | Tareas de la agenda, por número | 600 |
 | `data/config.json` | Roles: admin, Pro y Ultra (listas de números) | 600 |
-| `data/users.json` | Nivel educativo y consultas de IA del día, por número | 600 |
+| `data/users.json` | Perfil por número: nivel, primer uso, contadores de comandos, IA y stickers, y consultas de IA del día | 600 |
 | `logs/roles.log` | Altas y bajas de roles (fecha, rol, quién y a quién) | 600 |
 | `logs/bot.log` | Registro de arranque y errores, con rotación | — |
 
@@ -30,7 +30,7 @@ Nunca guardes la API key en el código ni en el README. El proyecto la lee de `.
 
 ## Medidas incluidas
 
-- Solo HTTPS y solo hosts de una lista permitida (`lib/http.js`). Las redirecciones a otros hosts se bloquean.
+- Solo HTTPS y solo hosts de una lista permitida (`src/services/http.js`). Las redirecciones a otros hosts se bloquean.
 - Límites de tiempo y de tamaño en cada descarga y respuesta. Las fotos se limitan a 4 MB.
 - Anti-spam por usuario y límite propio para la IA.
 - La calculadora no usa `eval`: analiza la expresión a mano.

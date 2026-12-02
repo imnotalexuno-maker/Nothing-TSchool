@@ -14,5 +14,5 @@ npm test
 Reglas:
 
 - No subas `.env`, `session/`, `data/` ni `logs/`.
-- Toda API nueva debe agregarse a la lista de hosts permitidos en `lib/http.js` y documentarse en `SECURITY.md`.
+- Toda API nueva debe agregarse a la lista de hosts permitidos en `src/services/http.js` y documentarse en `SECURITY.md`.
 - No ejecutes texto del usuario en una shell.

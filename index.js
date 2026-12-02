@@ -6,8 +6,8 @@ import makeWASocket, {
   Browsers
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
-import { loadCommands, handleMessage } from './lib/handler.js';
-import { load as loadConfig } from './lib/config.js';
+import { loadCommands, handleMessage } from './src/core/handler.js';
+import { load as loadConfig } from './src/store/config.js';
 
 const logger = pino({ level: 'silent' });
 const PHONE = (process.env.BOT_PHONE || '').replace(/\D/g, '');

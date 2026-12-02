@@ -4,9 +4,8 @@
 //   ultra: todo lo Pro, sin límite diario. Ultra prevalece sobre Pro.
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { ROOT } from '../paths.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'data');
 const FILE = path.join(DIR, 'config.json');
 const NUM_RE = /^\d{8,15}$/;

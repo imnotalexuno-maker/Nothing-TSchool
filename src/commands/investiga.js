@@ -1,6 +1,6 @@
-import { askAI } from '../lib/ai.js';
-import { getJSON } from '../lib/http.js';
-import { clean } from '../lib/security.js';
+import { askAI } from '../services/ai.js';
+import { getJSON } from '../services/http.js';
+import { clean } from '../core/security.js';
 
 // Busca el resumen en Wikipedia en español. Si el título exacto no existe, usa la búsqueda de Wikipedia.
 async function summaryOf(title) {

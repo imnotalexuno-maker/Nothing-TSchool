@@ -1,5 +1,5 @@
-import { askAI } from '../lib/ai.js';
-import { clean } from '../lib/security.js';
+import { askAI } from '../services/ai.js';
+import { clean } from '../core/security.js';
 
 const TYPES = {
   ensayo: 'un ensayo corto de 2 párrafos',

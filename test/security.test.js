@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RateLimiter, clean, jidToNumber, markSent, wasSent } from '../lib/security.js';
+import { RateLimiter, clean, jidToNumber, markSent, wasSent } from '../src/core/security.js';
 
 test('jidToNumber quita el dispositivo y el dominio', () => {
   assert.equal(jidToNumber('5215512345678:12@s.whatsapp.net'), '5215512345678');

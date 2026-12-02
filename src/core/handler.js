@@ -1,18 +1,18 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { normalizeMessageContent } from '@whiskeysockets/baileys';
-import * as cfg from './config.js';
-import { aiEnabled } from './ai.js';
-import { DAILY_AI, PLAN_NAME, planAtLeast } from './plans.js';
-import { LEVELS } from './levels.js';
-import { consumeAI, getLevel } from './users.js';
-import { addImage } from './inbox.js';
-import { downloadImage, imageSource } from './media.js';
+import * as cfg from '../store/config.js';
+import { aiEnabled } from '../services/ai.js';
+import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
+import { LEVELS } from '../domain/levels.js';
+import { consumeAI, getLevel, touch } from '../store/users.js';
+import { addImage } from '../services/inbox.js';
+import { downloadImage, imageSource } from '../services/media.js';
 import { RateLimiter, jidToNumber, markSent, wasSent } from './security.js';
 import { splitText } from './text.js';
+import { ROOT } from '../paths.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/';
 const MAX_TEXT = 3000;
 export const commands = new Map();
@@ -20,7 +20,7 @@ const limiter = new RateLimiter({ max: 8, windowMs: 10_000 }); // anti-spam gene
 const aiLimiter = new RateLimiter({ max: 6, windowMs: 60_000 }); // costo de la API
 
 export async function loadCommands() {
-  const dir = path.join(ROOT, 'commands');
+  const dir = path.join(ROOT, 'src', 'commands');
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort()) {
     const mod = await import(pathToFileURL(path.join(dir, file)).href);
     const cmd = mod.default;
@@ -135,6 +135,7 @@ export async function handleMessage(sock, m) {
     prefix: PREFIX, commands, send, reply, replyLong, typing
   };
 
+  touch(senderNum);
   try {
     await cmd.run(ctx);
   } catch (e) {

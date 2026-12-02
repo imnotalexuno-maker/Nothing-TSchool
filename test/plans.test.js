@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAILY_AI, planAtLeast } from '../lib/plans.js';
-import { LEVEL_KEYS, levelPrompt } from '../lib/levels.js';
+import { DAILY_AI, planAtLeast } from '../src/domain/plans.js';
+import { LEVEL_KEYS, levelPrompt } from '../src/domain/levels.js';
 
 test('Ultra incluye Pro, y Pro incluye Base', () => {
   assert.equal(planAtLeast('ultra', 'pro'), true);

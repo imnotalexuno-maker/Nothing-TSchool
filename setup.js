@@ -2,7 +2,6 @@
 // Asistente: vinculación de WhatsApp (por defecto) o configuración de IA (`npm run setup:ia`).
 import fs from 'fs';
 import path from 'path';
-import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -137,12 +136,6 @@ async function linkFlow() {
   );
 }
 
-// Oculta lo que escribes (para la API key). Solo funciona en una terminal real.
-function hideInput(on) {
-  if (process.stdin.isTTY) spawnSync('stty', [on ? '-echo' : 'echo'], { stdio: ['inherit', 'ignore', 'ignore'] });
-}
-process.on('exit', () => hideInput(false));
-
 // Servicio de IA: Google Gemini (API compatible con OpenAI).
 const GEMINI = {
   base: 'https://generativelanguage.googleapis.com/v1beta/openai',
@@ -160,15 +153,8 @@ async function aiFlow() {
 
   console.log('\n  Nothing TSchool · Configuración de IA (Gemini)\n');
   console.log('  Obtén tu API key en Google AI Studio. Acepta fotos, así que /tarea puede leerlas.\n');
-  console.log('  La API key no aparece mientras la escribes. Pégala y pulsa Enter.');
-
-  hideInput(true);
-  let key;
-  try {
-    key = ((await ask('  API key: ')) ?? cancelled()).trim();
-  } finally {
-    hideInput(false);
-  }
+  console.log('  Pega la API key y pulsa Enter. Se verá en pantalla mientras la escribes; es normal.\n');
+  const key = ((await ask('  API key: ')) ?? cancelled()).trim();
   console.log('');
   if (!key) {
     close();

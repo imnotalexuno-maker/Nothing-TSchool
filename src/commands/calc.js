@@ -1,4 +1,4 @@
-import { runMath } from '../lib/calc.js';
+import { runMath } from '../domain/calc.js';
 
 const HELP = [
   '🧮 *Calculadora académica*',

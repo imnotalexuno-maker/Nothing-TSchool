@@ -1,11 +1,11 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import * as cfg from '../lib/config.js';
-import { PLAN_NAME } from '../lib/plans.js';
-import { jidToNumber } from '../lib/security.js';
+import * as cfg from '../store/config.js';
+import { PLAN_NAME } from '../domain/plans.js';
+import { jidToNumber } from '../core/security.js';
+import { ROOT } from '../paths.js';
 
-const LOG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'logs', 'roles.log');
+const LOG = path.join(ROOT, 'logs', 'roles.log');
 const ROLE_LABEL = { admin: 'Admin', pro: 'Pro', ultra: 'Ultra' };
 
 // Cada cambio de rol queda registrado: fecha, acción, rol, quién lo hizo y a quién afectó.

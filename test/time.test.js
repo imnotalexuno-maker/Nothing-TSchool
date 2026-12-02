@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { daysBetween, parseDate } from '../lib/time.js';
-import { splitText } from '../lib/text.js';
+import { daysBetween, parseDate } from '../src/domain/time.js';
+import { splitText } from '../src/core/text.js';
 
 test('parseDate acepta AAAA-MM-DD y DD/MM', () => {
   assert.equal(parseDate('2026-12-15'), '2026-12-15');

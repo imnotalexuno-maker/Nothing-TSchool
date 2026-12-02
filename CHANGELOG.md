@@ -3,6 +3,21 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.15] - 2026-12-01
+
+### Añadido
+- `/info`: qué es el bot, novedades, funciones, planes, arquitectura, tecnología y privacidad.
+- `/profile` como alias de `/perfil`.
+
+### Cambiado
+- `/perfil` muestra tu plan, tus roles, tu nivel, desde cuándo estás, comandos usados, consultas de IA (hoy y en total), stickers creados y tu agenda (pendientes y hechas).
+- Nuevo sistema de versiones: esta versión es `0.4.15` (antes `0.2.0`, `0.3.0`, `0.4.0`…).
+- Código reorganizado en `src/`: `core` (manejador, permisos, texto), `services` (IA, descargas, stickers, HTTP), `domain` (reglas puras), `store` (datos) y `commands` (un archivo por comando).
+- El setup de la API key de IA ya no oculta lo que escribes: la clave se ve en pantalla y no se congela.
+
+### Eliminado
+- `/sticker-with-audio`. Se quita del menú, de la documentación y del código.
+
 ## [0.4.1] - 2026-12-01
 
 ### Cambiado

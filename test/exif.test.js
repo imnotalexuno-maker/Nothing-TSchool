@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { withStickerMetadata } from '../lib/exif.js';
+import { withStickerMetadata } from '../src/services/exif.js';
 
 // WebP mínimo (VP8L 1x1) sin metadatos
 function minimalWebp() {

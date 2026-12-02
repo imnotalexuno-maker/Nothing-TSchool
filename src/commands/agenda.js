@@ -1,6 +1,6 @@
-import { daysBetween, parseDate, todayISO } from '../lib/time.js';
-import { addTask, changeTask, pendingOf } from '../lib/agenda.js';
-import { clean } from '../lib/security.js';
+import { daysBetween, parseDate, todayISO } from '../domain/time.js';
+import { addTask, changeTask, pendingOf } from '../store/agenda.js';
+import { clean } from '../core/security.js';
 
 function whenText(due, today) {
   if (!due) return 'sin fecha';

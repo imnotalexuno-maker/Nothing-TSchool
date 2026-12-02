@@ -1,10 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import { PLAN_NAME } from '../lib/plans.js';
-import { LEVELS } from '../lib/levels.js';
+import { PLAN_NAME } from '../domain/plans.js';
+import { LEVELS } from '../domain/levels.js';
+import { ROOT } from '../paths.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BANNER = path.join(ROOT, 'assets', 'banner.mp4');
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
@@ -53,14 +52,14 @@ export default {
       ...section('🎨 Stickers', [
         `${p}sticker — foto o video a sticker (animado si es video)`,
         `${p}sticker nombre: <pack> descripción: <autor>`,
-        `${p}sticker-with-audio — video con audio: sticker + nota de voz`
       ]),
       ...section('🧰 Utilidades', [
         `${p}ia <pregunta> — pregunta libre a la IA`,
         `${p}traducir <de> <a> <texto> — traducción`,
         `${p}hora [zona] — fecha y hora`,
         `${p}nivel <primaria|secundaria|bachillerato|universidad>`,
-        `${p}perfil — tu plan y tus consultas de hoy`,
+        `${p}perfil — tu plan, tu uso y tus estadísticas`,
+        `${p}info — qué es el bot, novedades y datos técnicos`,
         `${p}ping — comprueba que respondo`
       ]),
       ...section('👑 Admin', [

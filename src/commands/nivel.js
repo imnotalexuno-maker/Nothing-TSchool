@@ -1,5 +1,5 @@
-import { LEVELS, LEVEL_KEYS } from '../lib/levels.js';
-import { getLevel, setLevel } from '../lib/users.js';
+import { LEVELS, LEVEL_KEYS } from '../domain/levels.js';
+import { getLevel, setLevel } from '../store/users.js';
 
 export default {
   name: 'nivel',

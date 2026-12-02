@@ -1,9 +1,8 @@
 // Agenda de tareas por persona. Guarda en data/agenda.json con escritura atómica.
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { ROOT } from '../paths.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'data');
 const FILE = path.join(DIR, 'agenda.json');
 
@@ -31,6 +30,12 @@ export function pendingOf(num) {
     if (b.due) return 1;
     return a.id - b.id;
   });
+}
+
+// Contadores de la agenda: pendientes y hechas.
+export function statsOf(num) {
+  const list = load()[num] || [];
+  return { pending: list.filter((t) => !t.done).length, done: list.filter((t) => t.done).length };
 }
 
 export function addTask(num, { text, due }) {

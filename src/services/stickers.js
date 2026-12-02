@@ -1,14 +1,13 @@
-// Stickers y audio con ffmpeg. Todo corre con argumentos en lista (sin shell) y en una carpeta temporal
+// Stickers con ffmpeg. Todo corre con argumentos en lista (sin shell) y en una carpeta temporal
 // que siempre se borra.
 import { spawn } from 'child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { clean } from './security.js';
+import { clean } from '../core/security.js';
 
 export const DEFAULT_PACK = 'Nothing TSchool';
 const MAX_STICKER_BYTES = 1000 * 1024; // límite práctico para que WhatsApp lo acepte
-const MAX_CLIP_BYTES = 12 * 1024 * 1024; // clip con audio: lo que WhatsApp acepta sin problemas
 const SECONDS = 8; // duración máxima de un sticker animado
 
 // Cuadro de 512×512 con fondo transparente y proporción conservada.
@@ -18,14 +17,6 @@ const VF_BASE =
 const VF_SMALL =
   'scale=384:384:force_original_aspect_ratio=decrease,' +
   'pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=rgba';
-
-// "modo: video" pide un clip con audio en vez de sticker + nota de voz. Devuelve { mode, rest }.
-export function parseStickerMode(text) {
-  const t = String(text || '');
-  const m = t.match(/modo:\s*(\S+)/i);
-  const mode = m && /^(video|clip)$/i.test(m[1]) ? 'video' : 'sticker';
-  return { mode, rest: m ? t.replace(m[0], '').trim() : t.trim() };
-}
 
 // "nombre: Mi pack descripción: Mi nombre"  ->  { name, author }
 // También acepta "Mi pack | Mi nombre". Sin separador, todo el texto es el nombre.
@@ -103,38 +94,5 @@ export async function videoToSticker(buf) {
       if (out.length <= MAX_STICKER_BYTES) return out;
     }
     throw new Error('El sticker quedó muy pesado. Usa un video más corto o más simple.');
-  });
-}
-
-// Audio del video -> Ogg/Opus (nota de voz). Devuelve null si el video no tiene audio.
-export async function videoToAudio(buf) {
-  return withTemp(async (dir) => {
-    const input = path.join(dir, 'in.mp4');
-    const output = path.join(dir, 'out.ogg');
-    await writeFile(input, buf);
-    try {
-      await ffmpeg(['-t', String(SECONDS), '-i', input, '-vn', '-c:a', 'libopus', '-b:a', '32k',
-        '-ac', '1', '-ar', '48000', '-y', output]);
-      const out = await readFile(output);
-      return out.length ? out : null;
-    } catch {
-      return null;
-    }
-  });
-}
-
-// Video -> clip MP4 con su audio (8 s, 480 px). Es un video normal: se reproduce con sonido.
-export async function videoToClip(buf) {
-  return withTemp(async (dir) => {
-    const input = path.join(dir, 'in.mp4');
-    const output = path.join(dir, 'out.mp4');
-    await writeFile(input, buf);
-    await ffmpeg(['-t', String(SECONDS), '-i', input,
-      '-vf', 'scale=480:-2:force_original_aspect_ratio=decrease',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', '-y', output]);
-    const out = await readFile(output);
-    if (out.length > MAX_CLIP_BYTES) throw new Error('El clip quedó muy pesado. Usa un video más corto.');
-    return out;
   });
 }

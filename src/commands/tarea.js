@@ -1,8 +1,8 @@
-import { askAI, TUTOR } from '../lib/ai.js';
-import { takeImages } from '../lib/inbox.js';
-import { downloadImage, imageSource } from '../lib/media.js';
-import { clean } from '../lib/security.js';
-import { planAtLeast } from '../lib/plans.js';
+import { askAI, TUTOR } from '../services/ai.js';
+import { takeImages } from '../services/inbox.js';
+import { downloadImage, imageSource } from '../services/media.js';
+import { clean } from '../core/security.js';
+import { planAtLeast } from '../domain/plans.js';
 
 const PRO_PHOTOS = '📸 Resolver tareas con fotos es de plan Pro. Escríbeme la tarea en texto, o pide a un admin que te active Pro.';
 

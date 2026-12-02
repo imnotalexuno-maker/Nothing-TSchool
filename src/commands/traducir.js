@@ -1,5 +1,5 @@
-import { getJSON } from '../lib/http.js';
-import { clean } from '../lib/security.js';
+import { getJSON } from '../services/http.js';
+import { clean } from '../core/security.js';
 
 const LANG = /^[a-z]{2}$/i;
 
