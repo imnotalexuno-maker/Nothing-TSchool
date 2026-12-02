@@ -12,7 +12,7 @@ Repórtala de forma privada con los [avisos de seguridad de GitHub](https://gith
 | Wikipedia (es.wikipedia.org) | El tema de `/investiga` | Solo al usar `/investiga` |
 | MyMemory | El texto de `/traducir` | Solo al usar `/traducir` |
 
-Las fotos no se guardan en disco: se descargan, se envían a la IA y se descartan. El buzón de fotos vive en memoria y caduca en 3 minutos.
+Los videos e imágenes para stickers se convierten con ffmpeg en una carpeta temporal que se borra al terminar. Las fotos no se guardan en disco: se descargan, se envían a la IA y se descartan. El buzón de fotos vive en memoria y caduca en 3 minutos.
 
 ## Qué se guarda en tu Termux
 

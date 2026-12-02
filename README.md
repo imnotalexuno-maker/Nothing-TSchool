@@ -23,7 +23,7 @@ pkg update -y && pkg upgrade -y
 ```
 
 ```bash
-pkg install -y git nodejs
+pkg install -y git nodejs ffmpeg
 ```
 
 ```bash
@@ -130,6 +130,16 @@ El dueño y los admins tienen plan Ultra. Ultra incluye todo lo de Pro.
 | `/agenda add 15/12 <texto>` | Agrega con fecha (`DD/MM` o `AAAA-MM-DD`). Sin fecha también sirve |
 | `/agenda done <n>` / `/agenda del <n>` | Marca como hecha o borra, según el número de la lista |
 
+**Stickers**
+
+| Comando | Descripción |
+|---|---|
+| `/sticker` | Foto o video a sticker. Un video se vuelve sticker animado (máx. 8 s). Envíalo con el comando en el pie, o responde a uno |
+| `/sticker nombre: Mi pack descripción: Mi nombre` | Igual, con nombre del pack y autor. También sirve `/sticker Mi pack \| Mi nombre` |
+| `/sticker-with-audio` | Video con audio: sticker animado y, después, su audio como nota de voz |
+
+WhatsApp no permite que un sticker tenga sonido. Por eso `/sticker-with-audio` envía dos mensajes: el sticker y el audio.
+
 **Cuenta y utilidades**
 
 | Comando | Descripción |
@@ -139,7 +149,8 @@ El dueño y los admins tienen plan Ultra. Ultra incluye todo lo de Pro.
 | `/ia <pregunta>` | Pregunta libre a la IA |
 | `/traducir <de> <a> <texto>` | Traducción (`/traducir es en Hola`) |
 | `/hora [zona]` | Fecha y hora (`/hora America/Bogota`) |
-| `/menu` | Lista de comandos |
+| `/menu` | Lista de comandos, con banner |
+| `/ping` | Comprueba que el bot responde |
 
 **Admin**
 
@@ -171,7 +182,8 @@ Los registros quedan en `logs/bot.log`. Quita la optimización de batería de Te
 | Mensaje | Solución |
 |---|---|
 | `git clone` dice que la carpeta ya existe | Ya lo clonaste. Usa `cd ~/Nothing-TSchool` y luego `npm run update` |
-| `bash install.sh` dice que falta algo | Instala lo indicado con `pkg install -y git nodejs` |
+| `bash install.sh` dice que falta algo | Instala lo indicado con `pkg install -y git nodejs ffmpeg` |
+| `/sticker` dice que falta ffmpeg | Ejecuta `pkg install -y ffmpeg` |
 | `npm install` falla | Ejecuta `pkg install -y python make clang` y repite `bash install.sh` |
 | `npm run update` dice que hay cambios locales | Revisa con `git status`. No edites archivos del proyecto |
 | `npm start` pide vincular otra vez | Se cerró la sesión en WhatsApp. Ejecuta `rm -rf session` y luego `npm start` |

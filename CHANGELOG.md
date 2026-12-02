@@ -3,6 +3,17 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-12-01
+
+### Añadido
+- `/sticker`: foto o video a sticker. El video se vuelve sticker animado (máx. 8 s). Opciones `nombre:` y `descripción:` (o `Pack | Autor`).
+- `/sticker-with-audio` (alias `/sticker-audio`): sticker animado del video y su audio como nota de voz. WhatsApp no permite sonido en los stickers.
+- `/menu` rediseñado: plan y nivel arriba, secciones por tema y banner en video.
+- `/ping`, ahora listado en el menú.
+
+### Cambiado
+- `ffmpeg` vuelve a ser requisito (`pkg install -y git nodejs ffmpeg`).
+
 ## [0.2.0] - 2026-12-01
 
 ### Añadido

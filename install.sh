@@ -2,9 +2,9 @@
 # Nothing TSchool: instala dependencias del bot y configura el arranque automático.
 set -e
 
-for cmd in node npm git; do
+for cmd in node npm git ffmpeg; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
-    echo "Falta $cmd. Instálalo con: pkg install -y git nodejs"
+    echo "Falta $cmd. Instálalo con: pkg install -y git nodejs ffmpeg"
     exit 1
   fi
 done
