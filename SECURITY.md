@@ -1,0 +1,44 @@
+# Seguridad
+
+## Reportar una vulnerabilidad
+
+Repórtala de forma privada con los [avisos de seguridad de GitHub](https://github.com/imnotalexuno-maker/Nothing-TSchool/security/advisories/new). No abras un issue público con detalles.
+
+## Qué se envía a servicios externos
+
+| Servicio | Qué recibe | Cuándo |
+|---|---|---|
+| API de IA (OpenAI o Groq, la que configures) | Texto del comando y, en `/tarea`, las fotos que enviaste | Solo al usar `/tarea`, `/explica`, `/investiga`, `/quiz`, `/redacta` o `/ia` |
+| Wikipedia (es.wikipedia.org) | El tema de `/investiga` | Solo al usar `/investiga` |
+| MyMemory | El texto de `/traducir` | Solo al usar `/traducir` |
+
+Las fotos no se guardan en disco: se descargan, se envían a la IA y se descartan. El buzón de fotos vive en memoria y caduca en 3 minutos.
+
+## Qué se guarda en tu Termux
+
+| Ruta | Contenido | Permisos |
+|---|---|---|
+| `session/` | Sesión de WhatsApp | 700 |
+| `.env` | Número del bot, método de vinculación y API key | 600 |
+| `data/agenda.json` | Tareas de la agenda, por número | 600 |
+| `data/config.json` | Lista de admins extra | 600 |
+| `logs/roles.log` | Altas y bajas de admins (fecha, quién y a quién) | 600 |
+| `logs/bot.log` | Registro de arranque y errores, con rotación | — |
+
+Nunca guardes la API key en el código ni en el README. El proyecto la lee de `.env`, que está en `.gitignore`.
+
+## Medidas incluidas
+
+- Solo HTTPS y solo hosts de una lista permitida (`lib/http.js`). Las redirecciones a otros hosts se bloquean.
+- Límites de tiempo y de tamaño en cada descarga y respuesta. Las fotos se limitan a 4 MB.
+- Anti-spam por usuario y límite propio para la IA.
+- La calculadora no usa `eval`: analiza la expresión a mano.
+- Solo el dueño (la cuenta vinculada) administra admins y puede usar comandos de dueño.
+
+## Riesgo de cuenta
+
+El proyecto usa una librería no oficial de WhatsApp (Baileys). WhatsApp puede bloquear cuentas que automatizan mensajes. Usa un número dedicado para el bot.
+
+## Versiones con soporte
+
+Solo la última versión publicada recibe correcciones de seguridad.

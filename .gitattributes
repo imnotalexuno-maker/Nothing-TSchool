@@ -1,0 +1,3 @@
+# Los scripts de Termux deben tener saltos de línea LF (CRLF rompe bash)
+* text=auto eol=lf
+*.sh text eol=lf

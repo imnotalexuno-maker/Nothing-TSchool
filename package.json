@@ -1,0 +1,29 @@
+{
+  "name": "nothing-tschool",
+  "version": "0.1.0",
+  "description": "Bot académico de WhatsApp para Termux: tareas con texto e imágenes, explicaciones, investigación, quizzes y agenda",
+  "type": "module",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node setup.js && node watchdog.js start",
+    "setup": "node setup.js",
+    "setup:ia": "node setup.js ai",
+    "stop": "node watchdog.js stop",
+    "status": "node watchdog.js status",
+    "dev": "node index.js",
+    "test": "node --test",
+    "check": "node scripts/check.js",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "update": "bash update.sh"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "dotenv": "^16.4.5",
+    "pino": "^9.3.2"
+  },
+  "license": "MIT"
+}
