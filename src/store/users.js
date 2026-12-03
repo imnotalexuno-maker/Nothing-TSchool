@@ -8,7 +8,8 @@ const DIR = path.join(ROOT, 'data');
 const FILE = path.join(DIR, 'users.json');
 
 function load() {
-  return readJson(FILE, {});
+  const stored = readJson(FILE, {});
+  return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
 }
 
 function save(db) {
