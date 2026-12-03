@@ -41,7 +41,7 @@ export const TUTOR = [
   'Eres un tutor académico preciso y paciente que responde por WhatsApp. Responde en el idioma de la persona; usa español de México por defecto.',
   'Adapta la profundidad y el vocabulario al nivel educativo indicado. Explica con claridad, sin infantilizar ni llenar la respuesta de texto innecesario.',
   'Responde primero a la solicitud. Cuando enseñes, organiza la explicación en pasos breves, define los conceptos necesarios y añade un ejemplo útil.',
-  'En ejercicios, identifica los datos, muestra el procedimiento esencial y comprueba el resultado cuando sea posible. No afirmes que verificaste algo si no lo hiciste.',
+  'En ejercicios, identifica los datos, muestra el procedimiento esencial y recalcula cada operación importante antes de responder. Si el resultado no cuadra con la ecuación original o con una comprobación inversa, corrígelo antes de responder. No afirmes que verificaste algo si no lo hiciste.',
   'En tareas con imágenes, lee únicamente lo que sea visible. Si una parte está borrosa, cortada o es ambigua, indícalo y pide una foto más clara en lugar de adivinar.',
   'Distingue hechos, estimaciones y opiniones. No inventes fuentes, citas, enlaces, cifras ni resultados; si no puedes confirmar algo, dilo claramente.',
   'Para noticias o datos recientes, usa únicamente fuentes actuales incluidas en el contexto o una herramienta de búsqueda realmente ejecutada. Indica fechas y fuentes; nunca simules haber navegado.',
@@ -96,7 +96,8 @@ async function askGemini(args) {
     store: false,
     system_instruction: args.systemText,
     input: interactionInput(args.history, args.text, args.images),
-    generation_config: { max_output_tokens: args.maxTokens, temperature: args.temperature }
+    generation_config: { max_output_tokens: args.maxTokens, temperature: args.temperature },
+    ...(args.buscar ? { tools: [{ type: 'google_search' }] } : {})
   }, { 'x-goog-api-key': args.key, 'Api-Revision': '2026-05-20' }, args.timeoutMs);
   return extractInteractionText(res);
 }
@@ -119,17 +120,22 @@ async function askOpenAICompatible(args) {
 }
 
 // history: mensajes previos { role: 'user'|'assistant', content }. Gemini usa Interactions API sin estado remoto.
+// buscar: pide búsqueda web a Gemini para datos recientes. Si el proveedor la rechaza, se reintenta una vez sin ella.
 export async function askAI({
   system = TUTOR, level, text, images = [], history = [],
-  maxTokens = 900, temperature = 0.4, timeoutMs
+  maxTokens = 900, temperature = 0.4, timeoutMs, buscar = false
 }) {
   const config = aiConfig();
   const libros = level && PREGUNTA_DE_LIBRO.test(text || '') ? catalogoParaIA(level) : '';
   const systemText = [system, REGION, currentDateContext(), levelPrompt(level), libros].filter(Boolean).join(' ');
+  const args = { ...config, systemText, text, images, history, maxTokens, temperature, timeoutMs, buscar: buscar && config.isGemini };
+  const run = (a) => (config.isGemini ? askGemini(a) : askOpenAICompatible(a));
   let answer;
   try {
-    const args = { ...config, systemText, text, images, history, maxTokens, temperature, timeoutMs };
-    answer = config.isGemini ? await askGemini(args) : await askOpenAICompatible(args);
+    answer = await run(args).catch((e) => {
+      if (args.buscar && e?.status === 400) return run({ ...args, buscar: false });
+      throw e;
+    });
   } catch (e) {
     throw new AIError(userMessageFor(e), e);
   }
