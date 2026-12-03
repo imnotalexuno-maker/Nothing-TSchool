@@ -1,3 +1,24 @@
+## [0.5.0] - 2026-12-03
+
+### Añadido
+- Prefijo contextual: `#` en chats privados y `/` en grupos.
+- `#ia always true but private`: activa respuestas automáticas a mensajes normales exclusivamente en ese chat privado.
+- `#ia always false` y `#ia always status`: desactiva y consulta el modo automático.
+- Menú adaptativo: los comandos se muestran con el prefijo correcto según el tipo de conversación.
+- Pruebas unitarias para prefijos y validación del modo automático.
+
+### Seguridad y compatibilidad
+- Los comandos privados y grupales quedan separados por prefijo para reducir ejecuciones accidentales en el contexto equivocado.
+- Los grupos conservan el prefijo `/`, el control administrativo y el modo de respuesta por palabra.
+- La memoria sigue siendo opcional, local y separada por chat; no se activa automáticamente.
+
+### IA y actualidad
+- Se conserva Gemini Interactions con contexto dinámico de fecha/hora, búsqueda web integrada cuando la consulta requiere actualidad, y el comando independiente `/noticias`.
+- Modelo predeterminado `gemini-4-hydrogen`; se mantiene seleccionable desde `npm run setup:ia`.
+
+### Rendimiento
+- Se mantiene el control de frecuencia, cuotas por plan, límites de contexto y almacenamiento local acotado.
+
 # Registro de cambios
 
 Todas las versiones notables de Nothing TSchool se documentan aquí.
