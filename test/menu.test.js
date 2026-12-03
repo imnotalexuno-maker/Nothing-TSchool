@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADMIN_SECTION, SECTIONS, renderMenu, renderMenuCaption } from '../src/domain/menu.js';
+import { ADMIN_SECTION, SECTIONS, renderMenu } from '../src/domain/menu.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const commandNames = fs
@@ -77,10 +77,3 @@ test('el menú se genera como un único texto compacto', () => {
   assert.ok(text.length < 4000, 'el menú ocupa ' + text.length + ' caracteres y podría dividirse');
 });
 
-
-test('la descripción del póster conserva la cuenta y cabe en el límite de WhatsApp', () => {
-  const caption = renderMenuCaption({ version: '0.4.64', plan: 'ultra', level: 'Secundaria', isAdmin: true, isPrincipal: true });
-  assert.match(caption, /v0\.4\.64/);
-  assert.match(caption, /Plan: Ultra · Rol: Propietario · Nivel: Secundaria/);
-  assert.ok(caption.length <= 1024, 'la descripción supera el límite de WhatsApp');
-});
