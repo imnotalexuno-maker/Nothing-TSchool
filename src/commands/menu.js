@@ -16,7 +16,8 @@ export default {
       plan: ctx.plan,
       level: ctx.level ? LEVELS[ctx.level].label : 'sin definir',
       isAdmin: ctx.isAdmin,
-      isPrincipal: ctx.isPrincipal
+      isPrincipal: ctx.isPrincipal,
+      prefix: ctx.prefix
     }));
   }
 };
