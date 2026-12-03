@@ -19,7 +19,7 @@ export function parseAlwaysMode(args = [], isGroup = false) {
   if (!['true', 'null', 'false'].includes(option)) return { error: 'usage' };
 
   const privateScope = connector === 'but' && value === 'private';
-  if (privateScope && (option !== 'true' || isGroup)) return { error: 'private-only' };
+  if (privateScope && (args.length !== 4 || option !== 'true' || isGroup)) return { error: 'private-only' };
 
   const hasConnector = rawConnector !== undefined && !privateScope;
   if (hasConnector && (option !== 'true' || connector !== 'then')) return { error: 'usage' };
