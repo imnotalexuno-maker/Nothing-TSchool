@@ -120,5 +120,30 @@ export function memoryStats(jid) {
 export function clearMemory(jid) {
   const file = fileFor(jid);
   try { fs.rmSync(file, { force: true }); } catch {}
+  try { fs.rmSync(summaryFile(jid), { force: true }); } catch {}
   return true;
+}
+
+// Resumen corto del chat, actualizado por src/services/resumen.js. Se guarda aparte de los mensajes.
+const SUMMARY_DIR = path.join(DIR, 'resumenes');
+const summaryFile = (jid) => path.join(SUMMARY_DIR, `${hashJid(jid)}.json`);
+
+export function getResumen(jid) {
+  if (!isMemoryEnabled(jid)) return null;
+  const data = readJson(summaryFile(jid), null);
+  return data && typeof data.texto === 'string' && Number.isFinite(data.hasta) ? data : null;
+}
+
+export function saveResumen(jid, texto, hasta) {
+  fs.mkdirSync(SUMMARY_DIR, { recursive: true, mode: 0o700 });
+  writeJsonAtomic(summaryFile(jid), { texto: String(texto).slice(0, 2000), hasta, actualizado: Date.now() });
+  return true;
+}
+
+export function totalMensajes(jid) {
+  return readEntries(jid).length;
+}
+
+export function mensajesDesde(jid, inicio, limite = 60) {
+  return readEntries(jid).slice(inicio).slice(-limite);
 }

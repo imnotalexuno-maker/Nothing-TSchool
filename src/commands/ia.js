@@ -1,9 +1,11 @@
-import { askAI } from '../services/ai.js';
+import { TUTOR, askAI } from '../services/ai.js';
+import { necesitaBusqueda } from '../domain/busqueda.js';
+import { actualizarResumen, bloqueResumen } from '../services/resumen.js';
 import { clean } from '../core/security.js';
 import { PALABRA_DEFECTO, normalizarComportamiento, promptLibre, validarApodo } from '../domain/ia-modo.js';
 import { LIMITS } from '../domain/plans.js';
 import { forget, recall, remember } from '../services/chat.js';
-import { appendMemoryEntry, clearMemory, getMemoryHistory, isMemoryEnabled, memoryStats, setMemoryEnabled } from '../services/memory.js';
+import { appendMemoryEntry, clearMemory, getMemoryHistory, getResumen, isMemoryEnabled, memoryStats, setMemoryEnabled } from '../services/memory.js';
 import { iaModoDe, setIaModo } from '../store/ia-modo.js';
 
 const RESET = ['borrar', 'reiniciar', 'olvidar'];
@@ -48,8 +50,8 @@ async function modoSiempre(ctx) {
 async function memoria(ctx) {
   const p = ctx.prefix;
   const accion = (ctx.args[1] || 'status').toLowerCase();
-  if (!['on', 'off', 'status', 'clear', 'borrar'].includes(accion)) {
-    return ctx.reply(`Uso: ${p}ia memoria on | off | status | clear`);
+  if (!['on', 'off', 'status', 'clear', 'borrar', 'ver'].includes(accion)) {
+    return ctx.reply(`Uso: ${p}ia memoria on | off | status | clear | ver`);
   }
   if (ctx.isGroup && !ctx.isAdmin && ['on', 'off', 'clear', 'borrar'].includes(accion)) {
     return ctx.reply('🔒 En grupos, solo el dueño o un admin puede administrar la memoria compartida.');
@@ -66,6 +68,14 @@ async function memoria(ctx) {
     clearMemory(ctx.jid);
     forget(ctx.senderNum);
     return ctx.reply('🧹 Memoria persistente de este chat borrada.');
+  }
+  if (accion === 'ver') {
+    const resumen = getResumen(ctx.jid);
+    return ctx.reply(
+      resumen
+        ? `🧠 Resumen de este chat:\n${resumen.texto}`
+        : '🧠 Todavía no hay resumen. Se crea solo cuando se acumulan suficientes mensajes guardados.'
+    );
   }
   const stats = memoryStats(ctx.jid);
   return ctx.reply(
@@ -107,13 +117,18 @@ async function preguntaLibre(ctx) {
   if (!(await ctx.useAI())) return;
   ctx.typing();
   const history = getMemoryHistory(ctx.jid, pregunta, true);
+  const resumen = getResumen(ctx.jid);
   const answer = await askAI({
-    system: promptLibre(iaModoDe(ctx.jid)),
+    system: [promptLibre(iaModoDe(ctx.jid)), resumen ? bloqueResumen(resumen.texto) : ''].filter(Boolean).join(' '),
     text: pregunta,
     history,
-    maxTokens: 800
+    maxTokens: 800,
+    buscar: necesitaBusqueda(pregunta)
   });
-  if (isMemoryEnabled(ctx.jid)) appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
+  if (isMemoryEnabled(ctx.jid)) {
+    appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
+    actualizarResumen(ctx.jid).catch(() => {});
+  }
   await ctx.replyLong(answer);
 }
 
@@ -153,9 +168,19 @@ export default {
     const history = persistent
       ? getMemoryHistory(ctx.jid, question, true)
       : legacyLimit > 0 ? recall(ctx.senderNum) : [];
-    const answer = await askAI({ level: ctx.level, text: question, history, maxTokens: 800 });
+    const resumen = persistent ? getResumen(ctx.jid) : null;
+    const answer = await askAI({
+      level: ctx.level,
+      text: question,
+      history,
+      maxTokens: 800,
+      temperature: 0.2,
+      system: resumen ? [TUTOR, bloqueResumen(resumen.texto)].join(' ') : TUTOR,
+      buscar: necesitaBusqueda(question)
+    });
     if (persistent) {
       appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
+      actualizarResumen(ctx.jid).catch(() => {});
     } else {
       remember(ctx.senderNum, legacyLimit, question, answer);
     }
