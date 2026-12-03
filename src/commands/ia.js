@@ -62,11 +62,11 @@ async function memoria(ctx) {
   }
   if (accion === 'on') {
     setMemoryEnabled(ctx.jid, true);
-    return ctx.reply('🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa ${p}ia memoria off para detener el registro o ${p}ia memoria clear para borrar lo guardado.');
+    return ctx.reply(`🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa ${p}ia memoria off para detener el registro o ${p}ia memoria clear para borrar lo guardado.`);
   }
   if (accion === 'off') {
     setMemoryEnabled(ctx.jid, false);
-    return ctx.reply('🧠 Memoria desactivada. Dejo de registrar mensajes nuevos; los recuerdos existentes se conservan hasta que uses /ia memoria clear.');
+    return ctx.reply(`🧠 Memoria desactivada. Dejo de registrar mensajes nuevos; los recuerdos existentes se conservan hasta que uses ${p}ia memoria clear.`);
   }
   if (accion === 'clear' || accion === 'borrar') {
     clearMemory(ctx.jid);
