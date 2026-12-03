@@ -35,7 +35,7 @@ export default {
 
     if (!text && !images.length) {
       return ctx.reply(
-        '📝 Mándame la tarea así:\n' +
+        `📝 Mándame la tarea así:\n` +
           '• Escribe `/tarea` y el enunciado, o\n' +
           '• Envía las fotos (una o varias) y luego escribe `/tarea`, o\n' +
           '• Manda la foto con `/tarea` en el pie.'
