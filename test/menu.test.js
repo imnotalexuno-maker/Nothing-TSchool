@@ -78,10 +78,10 @@ test('el menú se genera como un único texto compacto', () => {
 });
 
 
-test('el menú privado muestra # en todos los comandos y conserva / en el menú grupal', () => {
+test('el menú privado muestra # y el menú grupal conserva /', () => {
   const privateMenu = renderMenu({ version: '0.5.0', plan: 'base', level: 'Secundaria', isAdmin: false, prefix: '#' });
-  assert.match(privateMenu, /(^|\\s)#tarea/m);
-  assert.match(privateMenu, /(^|\\s)#ia memoria/m);
-  assert.doesNotMatch(privateMenu, /(^|\\s)\\/tarea/m);
-  assert.match(full(false), /(^|\\s)\\/tarea/m);
+  assert.ok(privateMenu.includes('#tarea'));
+  assert.ok(privateMenu.includes('#ia memoria'));
+  assert.ok(!privateMenu.includes('/tarea'));
+  assert.ok(full(false).includes('/tarea'));
 });
