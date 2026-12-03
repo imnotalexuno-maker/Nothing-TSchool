@@ -1,7 +1,7 @@
 {
   "name": "nothing-tschool",
   "version": "0.4.76",
-  "description": "Bot académico de WhatsApp para Termux con memoria conversacional persistente por chat y grupo",
+  "description": "Bot académico de WhatsApp con memoria persistente, investigación web y calendario",
   "type": "module",
   "private": true,
   "main": "index.js",
