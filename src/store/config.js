@@ -24,7 +24,8 @@ const keyOf = (role, num) => `${role}:${num}`;
 export const isActive = (until, today = todayISO()) => !until || until >= today;
 
 export function load() {
-  const raw = readJson(FILE, {});
+  const stored = readJson(FILE, {});
+  const raw = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
   state = {
     admin: clean(raw.admin || raw.admins),
     pro: clean(raw.pro),
