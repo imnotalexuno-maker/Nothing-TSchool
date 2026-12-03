@@ -55,24 +55,7 @@ function planSummary(plan) {
   return ai + ' · ' + photos + ' · ' + memory + ' · ' + limits.reminders + ' recordatorios';
 }
 
-// Texto compacto para la descripción de la imagen: todo viaja en el mismo mensaje.
-export function renderMenuCaption({ version, plan, level, isAdmin, isPrincipal = false }) {
-  const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
-  const rows = ['base', 'pro', 'ultra'].map((key) => {
-    const active = key === plan ? ' ← TU PLAN' : '';
-    return PLAN_NAME[key] + ': ' + planSummary(key) + active;
-  });
-  return [
-    '🎓 NOTHING TSCHOOL · v' + version,
-    'TU CUENTA',
-    'Plan: ' + PLAN_NAME[plan] + ' · Rol: ' + role + ' · Nivel: ' + level,
-    'PLANES Y LÍMITES',
-    ...rows,
-    'Consulta /perfil para tu cuenta y /info para conocer el proyecto.'
-  ].join('\n');
-}
-
-// Versión de texto alternativa si el póster no está disponible.
+// El menú completo se envía como texto después de la imagen normal.
 export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false }) {
   const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
   const sections = isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
