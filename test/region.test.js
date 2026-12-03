@@ -48,6 +48,23 @@ test('sin nivel, la consulta también lleva la región México', async () => {
 });
 
 test('el tutor no finge leer los libros: remite a /libros', () => {
-  assert.match(TUTOR, /No tienes el texto de los libros/);
+  assert.match(TUTOR, /pero no su contenido/);
   assert.match(TUTOR, /\/libros/);
+});
+
+test('si la pregunta menciona un libro, la IA recibe los títulos oficiales del nivel, sin enlaces', async () => {
+  const { system } = await enviarConMock({ text: '¿Qué libro veo en 1° sobre ética?', level: 'secundaria' });
+  assert.ok(system.includes('Libros oficiales de CONALITEG para secundaria'));
+  assert.ok(system.includes('Colección Ximhai. Ética, naturaleza y sociedades. Primer grado'));
+  assert.ok(!system.includes('https://'));
+});
+
+test('una pregunta que no menciona libros no recibe el catálogo', async () => {
+  const { system } = await enviarConMock({ text: '¿cuánto es 2 + 2?', level: 'secundaria' });
+  assert.ok(!system.includes('CONALITEG'));
+});
+
+test('bachillerato no recibe catálogo aunque la pregunta hable de un libro', async () => {
+  const { system } = await enviarConMock({ text: 'resume el libro de historia', level: 'bachillerato' });
+  assert.ok(!system.includes('CONALITEG'));
 });

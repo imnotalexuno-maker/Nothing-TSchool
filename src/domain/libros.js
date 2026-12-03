@@ -148,3 +148,11 @@ export function renderLibros(nivel, grado = null, prefix = '/') {
   }
   return [cabecera, '', ...lineas, `Para el enlace de un grado: ${prefix}libros ${nivel} <grado>`, ...pie].join('\n');
 }
+
+// Para la IA: títulos por grado, sin enlaces. La IA conoce los libros, no su contenido. Vacío si el nivel no tiene libros oficiales.
+export function catalogoParaIA(nivel) {
+  const info = NIVELES_CON_LIBROS[nivel];
+  if (!info) return '';
+  const grados = info.grados.map((g) => `${g}° grado: ${librosDeGrado(nivel, g).map((l) => l.titulo).join('; ')}.`);
+  return `Libros oficiales de CONALITEG para ${info.label.toLowerCase()} (ciclo ${CICLO}), solo títulos, sin contenido. Los multigrado aparecen en cada grado. ${grados.join(' ')}`;
+}
