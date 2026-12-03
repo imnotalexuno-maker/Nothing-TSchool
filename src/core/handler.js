@@ -56,7 +56,7 @@ function contextOf(c) {
   );
 }
 
-// Guarda en el buzón las fotos que llegan al chat privado sin comando, para usarlas con /tarea.
+// Guarda en el buzón las fotos que llegan al chat privado sin comando, para usarlas con el comando de tareas.
 async function bufferIncomingImage(sock, m, content, senderNum) {
   if (!content?.imageMessage) return;
   try {
@@ -98,7 +98,7 @@ export async function handleMessage(sock, m) {
   const typing = () => sock.sendPresenceUpdate('composing', jid).catch(() => {});
 
   let text = fullText.slice(0, MAX_TEXT);
-  let libre = false; // mensaje sin "/" que va a la IA por el modo "IA siempre"
+  let libre = false; // mensaje sin prefijo que va a la IA por el modo "IA siempre"
   if (!text.startsWith(prefix)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
@@ -124,8 +124,8 @@ export async function handleMessage(sock, m) {
   if (cmd.admin && !isAdmin) return reply('🔒 Comando solo para admins del bot.');
   if (cmd.plan && !planAtLeast(plan, cmd.plan)) {
     return reply(
-      `🔒 /${cmd.name} es de plan ${PLAN_NAME[cmd.plan]}. Tu plan es ${PLAN_NAME[plan]}. ` +
-        `Escribe ${PREFIX}info para ver los planes o pide a un admin que te active ${PLAN_NAME[cmd.plan]}.`
+      `🔒 ${prefix}${cmd.name} es de plan ${PLAN_NAME[cmd.plan]}. Tu plan es ${PLAN_NAME[plan]}. ` +
+        `Escribe ${prefix}info para ver los planes o pide a un admin que te active ${PLAN_NAME[cmd.plan]}.`
     );
   }
 
