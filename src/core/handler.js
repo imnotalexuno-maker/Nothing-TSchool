@@ -16,7 +16,7 @@ import { RateLimiter, jidToNumber, markSent, wasSent } from './security.js';
 import { splitText } from './text.js';
 import { ROOT } from '../paths.js';
 
-const PREFIX = '/';
+export const prefixForChat = (isGroup) => isGroup ? '/' : '#';
 const MAX_TEXT = 6000; // resumen y corrección aceptan textos largos (plan Ultra)
 export const commands = new Map();
 const limiter = new RateLimiter({ max: 8, windowMs: 10_000 }); // anti-spam general
@@ -77,6 +77,7 @@ export async function handleMessage(sock, m) {
 
   const isGroup = jid.endsWith('@g.us');
   const fromMe = Boolean(m.key.fromMe);
+  const prefix = prefixForChat(isGroup);
   // El dueño solo usa el bot en grupos o en su chat consigo mismo
   if (fromMe && !isGroup && jidToNumber(jid) !== principal) return;
 
@@ -98,18 +99,18 @@ export async function handleMessage(sock, m) {
 
   let text = fullText.slice(0, MAX_TEXT);
   let libre = false; // mensaje sin "/" que va a la IA por el modo "IA siempre"
-  if (!text.startsWith(PREFIX)) {
+  if (!text.startsWith(prefix)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
     if (text.trim() && isMemoryEnabled(jid)) {
       appendMemoryEntry(jid, { role: 'user', content: text, speaker: m.pushName || senderNum });
     }
     if (!debeResponder(iaModoDe(jid), text)) return;
-    text = `${PREFIX}ia ${text}`;
+    text = `${prefix}ia ${text}`;
     libre = true;
   }
 
-  const parts = text.slice(PREFIX.length).trim().split(/\s+/);
+  const parts = text.slice(prefix.length).trim().split(/\s+/);
   const cmd = commands.get((parts[0] || '').toLowerCase());
   if (!cmd) return;
   const args = parts.slice(1);
@@ -156,7 +157,7 @@ export async function handleMessage(sock, m) {
     argText: args.join(' '),
     content, contextInfo, quoted,
     senderNum, speaker: m.pushName || senderNum, principal, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
-    prefix: PREFIX, commands, send, reply, replyLong, typing, useAI, libre
+    prefix, commands, send, reply, replyLong, typing, useAI, libre
   };
 
   touch(senderNum);
