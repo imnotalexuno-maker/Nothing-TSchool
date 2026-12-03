@@ -56,7 +56,9 @@ test('un comportamiento personalizado reemplaza el estilo, pero las reglas base 
   assert.ok(texto.indexOf('responde con emojis') < texto.indexOf('No inventes datos'));
 });
 
-test('el comportamiento se limpia de espacios sobrantes', () => {
+test('el comportamiento se limpia de espacios sobrantes y admite textos largos', () => {
   assert.equal(normalizarComportamiento('  hola   mundo  '), 'hola mundo');
   assert.equal(normalizarComportamiento('   '), '');
+  const largo = 'personalidad '.repeat(100);
+  assert.equal(normalizarComportamiento(largo), largo.trim());
 });
