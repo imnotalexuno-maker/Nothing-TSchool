@@ -6,6 +6,7 @@ export const SECTIONS = [
     '/tarea [indicaciones] — resuelve con texto (fotos: Pro)',
     '/explica <tema> — explícalo paso a paso',
     '/investiga <tema> — resumen con fuente de Wikipedia',
+    '/noticias <tema> [24h|7d|30d] — titulares recientes con enlaces',
     '/libros [nivel] [grado] — libros oficiales de CONALITEG, con enlace',
     '/quiz <tema> [n] — preguntas de repaso (Pro)',
     '/redacta <tipo> <tema> — ensayo, resumen, correo… (Pro)',
@@ -20,6 +21,7 @@ export const SECTIONS = [
     '/convertir 5 km mi — longitud, masa, volumen, tiempo, datos y temperatura'
   ]},
   { title: '📅 Agenda', lines: [
+    '/calendario [MM/AAAA] — calendario mensual con entregas',
     '/agenda — tus pendientes',
     '/agenda add 15/12 <texto> — agrega con fecha',
     '/agenda done <n> · /agenda del <n>',
@@ -31,7 +33,7 @@ export const SECTIONS = [
     '/sticker nombre: <pack> descripción: <autor>'
   ]},
   { title: '🧰 Utilidades', lines: [
-    '/ia <pregunta> — pregunta libre a la IA',
+    '/ia <pregunta> — pregunta libre a la IA con fecha y hora actuales',
     '/ia memoria on|off|status|clear — memoria persistente del chat o grupo',
     '/traducir <de> <a> <texto> — traducción',
     '/hora [zona] — fecha y hora',
@@ -55,8 +57,6 @@ function planSummary(plan) {
   const photos = limits.photos ? limits.photos + ' fotos por tarea' : 'tareas solo con texto';
   return ai + ' · ' + photos + ' · memoria persistente opcional · ' + limits.reminders + ' recordatorios';
 }
-
-// El menú completo se envía como texto después de la imagen normal.
 export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false }) {
   const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
   const sections = isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
