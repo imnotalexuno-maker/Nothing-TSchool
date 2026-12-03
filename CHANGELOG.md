@@ -1,3 +1,11 @@
+## [0.5.1] - 2026-12-03
+
+### Corregido
+- Reintento automático con Gemini 3.8 Flash cuando Gemini 4 Hydrogen devuelve errores temporales HTTP 500, 502, 503 o 504.
+- No se reintenta ante errores de API key, permisos, modelo inexistente o cuota.
+- Diagnóstico local de proveedor con estado HTTP y modelo, sin registrar API keys ni contenido de mensajes.
+- Añadida prueba unitaria de la política de fallback.
+
 # Registro de cambios
 
 Todas las versiones notables de Nothing TSchool se documentan aquí.

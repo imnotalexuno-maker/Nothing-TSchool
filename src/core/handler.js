@@ -164,7 +164,15 @@ export async function handleMessage(sock, m) {
   try {
     await cmd.run(ctx);
   } catch (e) {
-    console.error(`[${cmd.name}] ${e?.message || e}`);
+    const cause = e?.cause;
+    const primary = cause?.primaryError;
+    const detail = [
+      cause?.status ? `status=${cause.status}` : null,
+      cause?.model ? `model=${cause.model}` : null,
+      primary?.status ? `primaryStatus=${primary.status}` : null,
+      cause?.message ? `provider=${String(cause.message).slice(0, 180)}` : null
+    ].filter(Boolean).join(' ');
+    console.error(`[${cmd.name}] ${e?.message || e}${detail ? ' | ' + detail : ''}`);
     if (aiUsed) refundAI(senderNum); // la consulta no salió: no se cobra
     await reply(e?.userMessage || '⚠️ No pude completar eso. Intenta de nuevo en un momento.');
   }

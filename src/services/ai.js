@@ -13,10 +13,14 @@ export function aiConfig() {
     key: process.env.AI_API_KEY || '',
     base,
     model: process.env.AI_MODEL || DEFAULT_MODEL,
+    fallbackModel: process.env.AI_FALLBACK_MODEL || 'gemini-3.8-flash',
     isGemini: new URL(base).hostname === 'generativelanguage.googleapis.com'
   };
 }
 export const aiEnabled = () => Boolean(aiConfig().key);
+
+// Solo se reintenta con otro modelo ante errores temporales del servidor, nunca ante cuota o autenticación.
+export const shouldUseFallback = (status) => [500, 502, 503, 504].includes(Number(status));
 
 export class AIError extends Error {
   constructor(userMessage, cause) {
@@ -130,12 +134,31 @@ export async function askAI({
   const systemText = [system, REGION, currentDateContext(), levelPrompt(level), libros].filter(Boolean).join(' ');
   const args = { ...config, systemText, text, images, history, maxTokens, temperature, timeoutMs, buscar: buscar && config.isGemini };
   const run = (a) => (config.isGemini ? askGemini(a) : askOpenAICompatible(a));
+  const runWithSearchFallback = async (a) => {
+    try {
+      return await run(a);
+    } catch (e) {
+      if (a.buscar && e?.status === 400) return run({ ...a, buscar: false });
+      throw e;
+    }
+  };
   let answer;
   try {
-    answer = await run(args).catch((e) => {
-      if (args.buscar && e?.status === 400) return run({ ...args, buscar: false });
-      throw e;
-    });
+    try {
+      answer = await runWithSearchFallback(args);
+    } catch (primaryError) {
+      const fallbackModel = config.fallbackModel;
+      if (!config.isGemini || !shouldUseFallback(primaryError?.status) || !fallbackModel || fallbackModel === config.model) {
+        throw primaryError;
+      }
+      try {
+        answer = await runWithSearchFallback({ ...args, model: fallbackModel });
+      } catch (fallbackError) {
+        fallbackError.primaryError = primaryError;
+        fallbackError.model = fallbackModel;
+        throw fallbackError;
+      }
+    }
   } catch (e) {
     throw new AIError(userMessageFor(e), e);
   }
