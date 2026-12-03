@@ -121,7 +121,11 @@ Las consultas de IA que fallan no cuentan contra el límite diario. La memoria p
 
 ## Comandos
 
-Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tareas y estudio, Matemáticas, Agenda, Stickers y Utilidades. Los comandos Pro y Ultra indican el plan requerido entre paréntesis. La sección Admin solo es visible para el dueño y los administradores.
+**Prefijos:** en chats privados, todos los comandos usan `#` (por ejemplo, `#menu` y `#tarea`). En grupos, usan `/` (por ejemplo, `/menu` y `/tarea`). El bot no mezcla prefijos entre ambos tipos de chat.
+
+En un chat privado puedes activar respuestas automáticas con `#ia always true but private`, desactivarlas con `#ia always false` y consultar el estado con `#ia always status`. Este modo responde a mensajes normales solo en ese chat privado; los grupos conservan su configuración independiente.
+
+Usa `#menu` en privado o `/menu` en grupos para ver los comandos organizados por categorías: Tareas y estudio, Matemáticas, Agenda, Stickers y Utilidades. Los comandos Pro y Ultra indican el plan requerido entre paréntesis. La sección Admin solo es visible para el dueño y los administradores.
 
 ![Basic](https://img.shields.io/badge/PLAN-BASIC-64748B?style=for-the-badge)
 
@@ -283,7 +287,7 @@ Consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/MAINTENANCE.md](do
 
 La documentación adicional está disponible en:
 
-- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.4.76**, 3 de diciembre de 2026).
+- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.5.0**, 3 de diciembre de 2026).
 - [SECURITY.md](SECURITY.md) — reporte de vulnerabilidades y seguridad.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — guía para contribuir.
 
@@ -303,7 +307,7 @@ Las siguientes insignias se actualizan automáticamente desde GitHub: lenguajes 
 
 ## IA actualizada, calendario y noticias
 
-La versión 0.4.76 usa la API nativa Interactions de Gemini, añade fecha y hora actuales a cada consulta y permite elegir modelos recientes desde `npm run setup:ia`. Incluye `/calendario [MM/AAAA]` para visualizar entregas de la agenda y `/noticias <tema> [24h|7d|30d]` para consultar titulares recientes con enlaces.
+La versión 0.5.0 usa la API nativa Interactions de Gemini, añade fecha y hora actuales a cada consulta y permite elegir modelos recientes desde `npm run setup:ia`. Incluye `/calendario [MM/AAAA]` para visualizar entregas de la agenda y `/noticias <tema> [24h|7d|30d]` para consultar titulares recientes con enlaces.
 
 Consulta [docs/GEMINI-CALENDAR-NEWS.md](docs/GEMINI-CALENDAR-NEWS.md) para conocer los modelos, el contexto temporal y las fuentes de noticias.
 
