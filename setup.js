@@ -115,9 +115,10 @@ async function aiFlow() {
   console.log('  Obtén tu API key en Google AI Studio. Se aceptan fotos en /tarea.\n');
   console.log('  Modelos disponibles (sujetos a cuota y disponibilidad):');
   console.log('    1) Gemini 4 Hydrogen — modelo principal');
-  console.log('    2) Gemini 4 Neon — alternativa Gemini 4');
-  console.log('    3) Gemini 3.8 Flash — rápido y equilibrado');
-  console.log('    4) Gemini 3.5 Flash-Lite — opción ligera');
+  console.log('    2) Gemini 4 Neon — razonamiento avanzado (requiere facturación)');
+  console.log('    3) Gemini 4 Carbon — razonamiento máximo (requiere facturación)');
+  console.log('    4) Gemini 3.8 Flash — rápido y equilibrado');
+  console.log('    5) Gemini 3.5 Flash-Lite — opción ligera');
   console.log('  También puedes escribir otro ID compatible.\n');
   const key = ((await ask('  API key: ')) ?? cancelled()).trim();
   if (!key) { close(); throw new Error('No escribiste la API key.'); }
@@ -126,8 +127,9 @@ async function aiFlow() {
   const choices = {
     '1': 'gemini-4-hydrogen',
     '2': 'gemini-4-neon',
-    '3': 'gemini-3.8-flash',
-    '4': 'gemini-3.5-flash-lite'
+    '3': 'gemini-4-carbon',
+    '4': 'gemini-3.8-flash',
+    '5': 'gemini-3.5-flash-lite'
   };
   const model = selection ? (choices[selection] || selection) : GEMINI.model;
   close();
