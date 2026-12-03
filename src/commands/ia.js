@@ -126,7 +126,7 @@ async function preguntaLibre(ctx) {
 export default {
   name: 'ia',
   desc: 'Consulta a la IA con memoria contextual persistente opcional por chat o grupo.',
-  usage: '<pregunta> | borrar | memoria on|off|status|clear | always true|null|false | behavior <estilo>',
+  usage: '<pregunta> | borrar | memoria on|off|status|clear | always true|false|status | behavior <estilo>',
   async run(ctx) {
     if (ctx.libre) return preguntaLibre(ctx);
     const primera = (ctx.args[0] || '').toLowerCase();
