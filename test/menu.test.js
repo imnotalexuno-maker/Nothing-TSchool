@@ -77,3 +77,11 @@ test('el menú se genera como un único texto compacto', () => {
   assert.ok(text.length < 4000, 'el menú ocupa ' + text.length + ' caracteres y podría dividirse');
 });
 
+
+test('el menú privado muestra # y el menú grupal conserva /', () => {
+  const privateMenu = renderMenu({ version: '0.5.0', plan: 'base', level: 'Secundaria', isAdmin: false, prefix: '#' });
+  assert.ok(privateMenu.includes('#tarea'));
+  assert.ok(privateMenu.includes('#ia memoria'));
+  assert.ok(!privateMenu.includes('/tarea'));
+  assert.ok(full(false).includes('/tarea'));
+});

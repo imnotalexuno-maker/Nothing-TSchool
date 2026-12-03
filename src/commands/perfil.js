@@ -25,11 +25,11 @@ function subscriptionText(sub, today) {
   return `${PLAN_NAME[sub.plan]} · vence ${formatISO(sub.until)} (${status})${origin}`;
 }
 
-function includesText(plan) {
+function includesText(plan, prefix = '/') {
   const l = LIMITS[plan];
   const ai = DAILY_AI[plan] === Infinity ? 'IA sin límite' : `${DAILY_AI[plan]} consultas de IA al día`;
-  const photos = l.photos ? `${l.photos} fotos en /tarea` : 'solo texto en /tarea';
-  const memory = l.memoryMessages ? `memoria de ${l.memoryMessages} mensajes en /ia` : 'sin memoria en /ia';
+  const photos = l.photos ? `${l.photos} fotos en ${prefix}tarea` : `solo texto en ${prefix}tarea`;
+  const memory = l.memoryMessages ? `memoria de ${l.memoryMessages} mensajes en ${prefix}ia` : `sin memoria en ${prefix}ia`;
   return `${ai} · ${photos} · ${memory} · ${l.reminders} recordatorios`;
 }
 
@@ -78,7 +78,7 @@ export default {
       '',
       '*Suscripción*',
       `• Plan: ${subscriptionText(sub, today)}`,
-      `• Incluye: ${includesText(sub.plan)}`,
+      `• Incluye: ${includesText(sub.plan, ctx.prefix)}`,
       '',
       '*Cuenta*',
       `• Roles: ${roles.length ? roles.join(', ') : 'ninguno extra'}`,

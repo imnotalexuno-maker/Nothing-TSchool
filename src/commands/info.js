@@ -7,6 +7,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const REPO = 'https://github.com/imnotalexuno-maker/Nothing-TSchool';
 
 const NOVEDADES = [
+  ['0.5.0', '`#` se usa en chats privados y `/` en grupos. La IA automática privada se configura con `#ia always true but private`.'],
   ['0.4.69', '`/ia behavior <cómo responder>` personaliza la IA de los modos "always". `/ia always null` ahora responde como persona normal.'],
   ['0.4.68', '`/ia always true then <apodo>` responde al apodo en vez de "ia". `/ia always null` responde a todo en chats privados.'],
   ['0.4.67', '`/ia always true` responde a cualquier mensaje que diga "ia", sin escribir `/ia`. `/ia always false` lo desactiva.'],
@@ -23,11 +24,11 @@ const NOVEDADES = [
   ['0.1.0', 'Primera versión: tareas con texto y fotos, explicaciones, investigación, quiz, redacción y agenda.']
 ];
 
-const planLine = (plan) => {
+const planLine = (plan, prefix = '/') => {
   const l = LIMITS[plan];
   const ai = DAILY_AI[plan] === Infinity ? 'IA sin límite' : `${DAILY_AI[plan]} consultas de IA al día`;
-  const photos = l.photos ? `${l.photos} fotos en /tarea` : 'solo texto en /tarea';
-  const memory = l.memoryMessages ? `memoria de ${l.memoryMessages} mensajes en /ia` : 'sin memoria en /ia';
+  const photos = l.photos ? `${l.photos} fotos en ${prefix}tarea` : `solo texto en ${prefix}tarea`;
+  const memory = l.memoryMessages ? `memoria de ${l.memoryMessages} mensajes en ${prefix}ia` : `sin memoria en ${prefix}ia`;
   return `• *${PLAN_NAME[plan]}*: ${ai}, ${photos}, ${memory}, ${l.reminders} recordatorios`;
 };
 
@@ -48,26 +49,28 @@ export default {
       `*Versión:* ${pkg.version} · *Comandos:* ${commands} · *Activo:* ${h} h ${m} min`,
       '',
       '*Planes*',
-      planLine('base'),
-      planLine('pro'),
-      planLine('ultra'),
+      planLine('base', ctx.prefix),
+      planLine('pro', ctx.prefix),
+      planLine('ultra', ctx.prefix),
       `Para ver todos los comandos y su plan: ${ctx.prefix}menu`,
       '',
       '*Novedades*',
-      ...NOVEDADES.map(([v, t]) => `• v${v}: ${t}`),
+      ...NOVEDADES.map(([v, t]) => `• v${v}: ${t.replaceAll('/', ctx.prefix)}`),
       '',
       '*Funciones*',
-      '• Tareas con texto (y fotos en Pro y Ultra): `/tarea`',
-      '• Calculadora con procedimiento de IA: `/calc` (sin IA: `/calc rapido`)',
-      '• Explicaciones, quiz, redacción y resumen: `/explica`, `/quiz`, `/redacta`, `/resumen`',
-      '• Corrección de tus respuestas con nota (Ultra): `/corregir`',
-      '• Plan de estudio que se agrega a tu agenda (Ultra): `/estudio`',
-      '• Promedios, conversiones y cuentas regresivas: `/promedio`, `/convertir`, `/faltan`',
-      '• Recordatorios: `/recordar 30 min estudiar`',
-      '• Investigación con fuente de Wikipedia: `/investiga`',
-      '• Libros oficiales de CONALITEG por nivel y grado, con enlace: `/libros primaria 3`',
-      '• Agenda con fechas: `/agenda` · Stickers: `/sticker`',
-      '• Perfil y suscripción: `/perfil` (admins pueden ver el de otra persona)',
+      ...[
+        '• Tareas con texto (y fotos en Pro y Ultra): /tarea',
+        '• Calculadora con procedimiento de IA: /calc (sin IA: /calc rapido)',
+        '• Explicaciones, quiz, redacción y resumen: /explica, /quiz, /redacta, /resumen',
+        '• Corrección de tus respuestas con nota (Ultra): /corregir',
+        '• Plan de estudio que se agrega a tu agenda (Ultra): /estudio',
+        '• Promedios, conversiones y cuentas regresivas: /promedio, /convertir, /faltan',
+        '• Recordatorios: /recordar 30 min estudiar',
+        '• Investigación con fuente de Wikipedia: /investiga',
+        '• Libros oficiales de CONALITEG por nivel y grado, con enlace: /libros primaria 3',
+        '• Agenda con fechas: /agenda · Stickers: /sticker',
+        '• Perfil y suscripción: /perfil (admins pueden ver el de otra persona)'
+      ].map((line) => line.replaceAll('/', ctx.prefix)),
       '',
       '*Arquitectura*',
       '• `src/core`: manejador de mensajes, permisos, cuotas y anti-spam',
@@ -81,8 +84,8 @@ export default {
       `• Node ${process.version} · Baileys ${pkg.dependencies['@whiskeysockets/baileys']} · Licencia MIT`,
       '',
       '*Privacidad*',
-      '• Las fotos de /tarea viven en memoria 3 minutos; no se guardan en disco.',
-      '• La charla de /ia vive en memoria 15 minutos. `/ia borrar` la olvida.',
+      `• Las fotos de ${ctx.prefix}tarea viven en memoria 3 minutos; no se guardan en disco.`,
+      `• La charla de ${ctx.prefix}ia vive en memoria 15 minutos. \`${ctx.prefix}ia borrar\` la olvida.`,
       '• Tu perfil, nivel, agenda y suscripción se guardan en `data/`. Los recordatorios se borran al enviarse.',
       '• Los cambios de rol quedan en `logs/roles.log`; los perfiles que ven los admins, en `logs/admin.log`.',
       '',

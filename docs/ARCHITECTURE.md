@@ -21,6 +21,14 @@ Nothing TSchool usa módulos ES de Node.js y separa el manejo de WhatsApp, las r
 4. Las reglas viven en `domain/`; las llamadas externas, en `services/`.
 5. Los datos persistentes se guardan en `store/`.
 
+## Prefijos y enrutamiento
+
+- Los chats privados usan `#`; los grupos usan `/`.
+- `src/domain/chat-prefix.js` define la política de prefijos y `src/core/handler.js` la aplica antes de resolver comandos.
+- `src/domain/ia-modo.js` valida los modos automáticos; `true but private` solo se admite en conversaciones privadas.
+- El estado de IA automática y la memoria persistente se guardan por JID, separados por conversación.
+- El modo automático no se activa por defecto. En grupos, los cambios siguen restringidos al dueño o a administradores.
+
 ## Convenciones
 
 - No guardar API keys, sesiones ni datos personales en Git.

@@ -57,9 +57,9 @@ function planSummary(plan) {
   const photos = limits.photos ? limits.photos + ' fotos por tarea' : 'tareas solo con texto';
   return ai + ' · ' + photos + ' · memoria persistente opcional · ' + limits.reminders + ' recordatorios';
 }
-export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false }) {
+export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false, prefix = '/' }) {
   const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
-  const sections = isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
+  const sections = (isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS).map((section) => ({ ...section, lines: section.lines.map((line) => line.replaceAll('/', prefix)) }));
   const planRows = ['base', 'pro', 'ultra'].map((key) => {
     const active = key === plan ? '  ← TU PLAN' : '';
     return '• ' + PLAN_NAME[key] + ': ' + planSummary(key) + active;
@@ -78,11 +78,11 @@ export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false 
     ...planRows,
     '',
     ...sections.flatMap((section) => ['*' + section.title + '*', ...section.lines, '']),
-    TIP,
+    TIP.replaceAll('/', prefix),
     '',
     '*CREADOR Y PROPIETARIO:* iAlex',
     '*ASISTENTES DE DESARROLLO:* ChatGPT y Claude (asistentes de IA)',
     '',
-    '_Consulta /perfil para ver tu suscripción y /info para conocer el proyecto._'
+    `_Consulta ${prefix}perfil para ver tu suscripción y ${prefix}info para conocer el proyecto._`
   ].join('\n');
 }

@@ -2,7 +2,7 @@ import { TUTOR, askAI } from '../services/ai.js';
 import { necesitaBusqueda } from '../domain/busqueda.js';
 import { actualizarResumen, bloqueResumen } from '../services/resumen.js';
 import { clean } from '../core/security.js';
-import { PALABRA_DEFECTO, normalizarComportamiento, promptLibre, validarApodo } from '../domain/ia-modo.js';
+import { PALABRA_DEFECTO, normalizarComportamiento, parseAlwaysMode, promptLibre } from '../domain/ia-modo.js';
 import { LIMITS } from '../domain/plans.js';
 import { forget, recall, remember } from '../services/chat.js';
 import { appendMemoryEntry, clearMemory, getMemoryHistory, getResumen, isMemoryEnabled, memoryStats, setMemoryEnabled } from '../services/memory.js';
@@ -19,31 +19,22 @@ const describirModo = ({ modo, apodo }, p) => {
 // "/ia always true | null | false" y "/ia always true then <apodo>".
 async function modoSiempre(ctx) {
   const p = ctx.prefix;
-  const [, opcionArg, conector, apodoArg] = ctx.args;
-  const opcion = (opcionArg || '').toLowerCase();
-  const uso =
-    `Uso: ${p}ia always true | null | false\n` +
-    `${p}ia always true then <apodo> → responde a ese apodo en vez de "ia"`;
-
-  if (!['true', 'null', 'false'].includes(opcion)) return ctx.reply(uso);
-  const conApodo = conector !== undefined;
-  if (conApodo && (opcion !== 'true' || conector.toLowerCase() !== 'then')) return ctx.reply(uso);
-
-  let apodo;
-  if (conApodo) {
-    apodo = validarApodo(apodoArg);
-    if (!apodo) {
-      return ctx.reply(
-        'El apodo debe ser una sola palabra de 2 a 20 letras o números. No puede ser "ia", "always", "true", "false", "null", "then", "behavior" ni "reset".'
-      );
-    }
+  const parsed = parseAlwaysMode(ctx.args, ctx.isGroup);
+  if (parsed.action === 'status') return ctx.reply(describirModo(iaModoDe(ctx.jid), p));
+  if (parsed.error === 'private-only') return ctx.reply('🔒 `but private` solo se puede activar en chats privados.');
+  if (parsed.error === 'group-all') return ctx.reply(`🔒 En grupos no puedo responder a todos los mensajes. Usa ${p}ia always true.`);
+  if (parsed.error === 'nickname') {
+    return ctx.reply('El apodo debe ser una sola palabra de 2 a 20 letras o números y no puede ser una palabra reservada.');
+  }
+  if (parsed.error) {
+    return ctx.reply(
+      `Uso: ${p}ia always true | false | status\n` +
+      `${p}ia always true but private → responde a todos los mensajes privados\n` +
+      `${p}ia always true then <apodo> → responde a ese apodo en vez de "ia"`
+    );
   }
   if (ctx.isGroup && !ctx.isAdmin) return ctx.reply('🔒 En grupos, solo el dueño o un admin puede cambiar el modo IA siempre.');
-  if (opcion === 'null' && ctx.isGroup) return ctx.reply(`🔒 En grupos no puedo responder a todos los mensajes. Usa ${p}ia always true.`);
-
-  const modo = opcion === 'false' ? 'off' : opcion === 'null' ? 'todo' : 'palabra';
-  const cambio = apodo ? { modo, apodo } : { modo };
-  return ctx.reply(describirModo(setIaModo(ctx.jid, cambio), p));
+  return ctx.reply(describirModo(setIaModo(ctx.jid, { modo: parsed.mode, ...(parsed.apodo ? { apodo: parsed.apodo } : {}) }), p));
 }
 
 // Memoria persistente: se activa explícitamente porque registra mensajes de todo el chat.
@@ -58,11 +49,11 @@ async function memoria(ctx) {
   }
   if (accion === 'on') {
     setMemoryEnabled(ctx.jid, true);
-    return ctx.reply('🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa /ia memoria off para detener el registro o /ia memoria clear para borrar lo guardado.');
+    return ctx.reply(`🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa ${p}ia memoria off para detener el registro o ${p}ia memoria clear para borrar lo guardado.`);
   }
   if (accion === 'off') {
     setMemoryEnabled(ctx.jid, false);
-    return ctx.reply('🧠 Memoria desactivada. Dejo de registrar mensajes nuevos; los recuerdos existentes se conservan hasta que uses /ia memoria clear.');
+    return ctx.reply(`🧠 Memoria desactivada. Dejo de registrar mensajes nuevos; los recuerdos existentes se conservan hasta que uses ${p}ia memoria clear.`);
   }
   if (accion === 'clear' || accion === 'borrar') {
     clearMemory(ctx.jid);
@@ -135,7 +126,7 @@ async function preguntaLibre(ctx) {
 export default {
   name: 'ia',
   desc: 'Consulta a la IA con memoria contextual persistente opcional por chat o grupo.',
-  usage: '<pregunta> | borrar | memoria on|off|status|clear | always true|null|false | behavior <estilo>',
+  usage: '<pregunta> | borrar | memoria on|off|status|clear | always true|false|status | behavior <estilo>',
   async run(ctx) {
     if (ctx.libre) return preguntaLibre(ctx);
     const primera = (ctx.args[0] || '').toLowerCase();
@@ -156,7 +147,8 @@ export default {
           `${ctx.prefix}ia memoria status → consulta su estado\n` +
           `${ctx.prefix}ia memoria off → detiene el registro\n` +
           `${ctx.prefix}ia memoria clear → borra lo guardado\n` +
-          `${ctx.prefix}ia always true → responde cuando digan "ia"; false lo apaga\n` +
+          `${ctx.prefix}ia always true but private → responde a todos los mensajes privados\n` +
+          `${ctx.prefix}ia always status → consulta el modo actual\n` +
           `${ctx.prefix}ia behavior <cómo responder> → personaliza la IA libre`
       );
     }

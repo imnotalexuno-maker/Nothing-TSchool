@@ -8,6 +8,7 @@ import { appendMemoryEntry, isMemoryEnabled } from '../services/memory.js';
 import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
 import { debeResponder } from '../domain/ia-modo.js';
+import { prefixForChat } from '../domain/chat-prefix.js';
 import { iaModoDe } from '../store/ia-modo.js';
 import { consumeAI, getLevel, refundAI, touch } from '../store/users.js';
 import { addImage } from '../services/inbox.js';
@@ -16,7 +17,6 @@ import { RateLimiter, jidToNumber, markSent, wasSent } from './security.js';
 import { splitText } from './text.js';
 import { ROOT } from '../paths.js';
 
-const PREFIX = '/';
 const MAX_TEXT = 6000; // resumen y corrección aceptan textos largos (plan Ultra)
 export const commands = new Map();
 const limiter = new RateLimiter({ max: 8, windowMs: 10_000 }); // anti-spam general
@@ -56,7 +56,7 @@ function contextOf(c) {
   );
 }
 
-// Guarda en el buzón las fotos que llegan al chat privado sin comando, para usarlas con /tarea.
+// Guarda en el buzón las fotos que llegan al chat privado sin comando, para usarlas con el comando de tareas.
 async function bufferIncomingImage(sock, m, content, senderNum) {
   if (!content?.imageMessage) return;
   try {
@@ -77,6 +77,7 @@ export async function handleMessage(sock, m) {
 
   const isGroup = jid.endsWith('@g.us');
   const fromMe = Boolean(m.key.fromMe);
+  const prefix = prefixForChat(isGroup);
   // El dueño solo usa el bot en grupos o en su chat consigo mismo
   if (fromMe && !isGroup && jidToNumber(jid) !== principal) return;
 
@@ -97,19 +98,19 @@ export async function handleMessage(sock, m) {
   const typing = () => sock.sendPresenceUpdate('composing', jid).catch(() => {});
 
   let text = fullText.slice(0, MAX_TEXT);
-  let libre = false; // mensaje sin "/" que va a la IA por el modo "IA siempre"
-  if (!text.startsWith(PREFIX)) {
+  let libre = false; // mensaje sin prefijo que va a la IA por el modo "IA siempre"
+  if (!text.startsWith(prefix)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
     if (text.trim() && isMemoryEnabled(jid)) {
       appendMemoryEntry(jid, { role: 'user', content: text, speaker: m.pushName || senderNum });
     }
     if (!debeResponder(iaModoDe(jid), text)) return;
-    text = `${PREFIX}ia ${text}`;
+    text = `${prefix}ia ${text}`;
     libre = true;
   }
 
-  const parts = text.slice(PREFIX.length).trim().split(/\s+/);
+  const parts = text.slice(prefix.length).trim().split(/\s+/);
   const cmd = commands.get((parts[0] || '').toLowerCase());
   if (!cmd) return;
   const args = parts.slice(1);
@@ -123,8 +124,8 @@ export async function handleMessage(sock, m) {
   if (cmd.admin && !isAdmin) return reply('🔒 Comando solo para admins del bot.');
   if (cmd.plan && !planAtLeast(plan, cmd.plan)) {
     return reply(
-      `🔒 /${cmd.name} es de plan ${PLAN_NAME[cmd.plan]}. Tu plan es ${PLAN_NAME[plan]}. ` +
-        `Escribe ${PREFIX}info para ver los planes o pide a un admin que te active ${PLAN_NAME[cmd.plan]}.`
+      `🔒 ${prefix}${cmd.name} es de plan ${PLAN_NAME[cmd.plan]}. Tu plan es ${PLAN_NAME[plan]}. ` +
+        `Escribe ${prefix}info para ver los planes o pide a un admin que te active ${PLAN_NAME[cmd.plan]}.`
     );
   }
 
@@ -156,7 +157,7 @@ export async function handleMessage(sock, m) {
     argText: args.join(' '),
     content, contextInfo, quoted,
     senderNum, speaker: m.pushName || senderNum, principal, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
-    prefix: PREFIX, commands, send, reply, replyLong, typing, useAI, libre
+    prefix, commands, send, reply, replyLong, typing, useAI, libre
   };
 
   touch(senderNum);
