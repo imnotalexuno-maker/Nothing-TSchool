@@ -101,12 +101,10 @@ export async function handleMessage(sock, m) {
   if (!text.startsWith(PREFIX)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
-    if (!debeResponder(iaModoDe(jid), text)) {
-      if (text.trim() && isMemoryEnabled(jid)) {
-        appendMemoryEntry(jid, { role: 'user', content: text, speaker: m.pushName || senderNum });
-      }
-      return;
+    if (text.trim() && isMemoryEnabled(jid)) {
+      appendMemoryEntry(jid, { role: 'user', content: text, speaker: m.pushName || senderNum });
     }
+    if (!debeResponder(iaModoDe(jid), text)) return;
     text = `${PREFIX}ia ${text}`;
     libre = true;
   }
