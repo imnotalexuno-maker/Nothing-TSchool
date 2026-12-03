@@ -1,5 +1,5 @@
 // Modo "IA siempre" por chat, guardado en data/ia-modo.json. Clave: el JID del chat.
-// Valor: { modo: 'off' | 'palabra' | 'todo', apodo: texto o null }.
+// Valor: { modo: 'off' | 'palabra' | 'todo', apodo: texto o null, comportamiento: texto o null }.
 // Antes el valor era true (modo por la palabra "ia"); se sigue leyendo así.
 import path from 'path';
 import { readJson, writeJsonAtomic } from '../utils/json-store.js';
@@ -13,12 +13,18 @@ function load() {
   return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
 }
 
-// Modo actual del chat, siempre como { modo, apodo }.
+// Modo actual del chat, siempre con sus tres campos.
 export function iaModoDe(jid) {
   const valor = load()[jid];
-  if (valor === true) return { modo: 'palabra', apodo: null }; // formato anterior
-  if (!valor || typeof valor !== 'object' || !MODOS.includes(valor.modo)) return { modo: 'off', apodo: null };
-  return { modo: valor.modo, apodo: typeof valor.apodo === 'string' ? valor.apodo : null };
+  if (valor === true) return { modo: 'palabra', apodo: null, comportamiento: null }; // formato anterior
+  if (!valor || typeof valor !== 'object' || !MODOS.includes(valor.modo)) {
+    return { modo: 'off', apodo: null, comportamiento: null };
+  }
+  return {
+    modo: valor.modo,
+    apodo: typeof valor.apodo === 'string' ? valor.apodo : null,
+    comportamiento: typeof valor.comportamiento === 'string' ? valor.comportamiento : null
+  };
 }
 
 // Cambia solo los campos indicados, guarda y devuelve el modo resultante.

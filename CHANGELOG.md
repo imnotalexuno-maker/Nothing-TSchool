@@ -3,6 +3,14 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.69] - 2026-12-02
+
+### Añadido
+- `/ia behavior <cómo responder>`: personaliza cómo responde la IA de los modos "always" en ese chat (máximo 400 caracteres). `/ia behavior` muestra el actual y `/ia behavior reset` vuelve al normal. En grupos, solo el dueño o un admin lo cambia.
+
+### Cambiado
+- `/ia always null` responde como persona normal: breve, cercana y sin listas. Si preguntan directamente si es una IA, lo dice.
+
 ## [0.4.68] - 2026-12-02
 
 ### Añadido
