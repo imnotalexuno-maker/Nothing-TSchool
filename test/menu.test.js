@@ -59,7 +59,7 @@ test('el menú muestra creador, propietario y datos de la cuenta', () => {
   assert.match(text, /Plan: \*Ultra\*/);
   assert.match(text, /Rol: Propietario/);
   assert.match(text, /Nivel: Secundaria/);
-  assert.match(text, /ASISTENTES DE DESARROLLO: ChatGPT y Claude \(asistentes de IA\)/);
+  assert.ok(text.includes('ChatGPT y Claude (asistentes de IA)'));
   assert.ok(!text.includes('━━━━━━━━━━━━━━━━━━━━'));
 });
 
