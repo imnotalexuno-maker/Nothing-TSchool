@@ -68,8 +68,8 @@ test('el menú muestra los límites reales de Basic, Pro y Ultra', () => {
   assert.match(text, /10 consultas de IA\/día/);
   assert.match(text, /60 consultas de IA\/día/);
   assert.match(text, /IA sin límite/);
-  assert.match(text, /6 mensajes de memoria en \/ia/);
-  assert.match(text, /12 mensajes de memoria en \/ia/);
+  assert.equal((text.match(/memoria persistente opcional/g) || []).length, 3);
+  assert.match(text, /\/ia memoria on\|off\|status\|clear/);
 });
 
 test('el menú se genera como un único texto compacto', () => {
