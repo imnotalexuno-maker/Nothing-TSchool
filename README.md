@@ -94,7 +94,7 @@ Inicia el asistente de configuración:
 npm run setup:ia
 ```
 
-Nothing TSchool utiliza **Google Gemini** mediante el endpoint compatible con OpenAI de Google. Ejecuta el asistente, introduce tu API key de Google AI Studio y confirma el modelo configurado (por defecto, `gemini-3.5-flash-lite`, según la configuración actual del proyecto). La integración admite texto e imágenes para los comandos compatibles. Protege tu API key: no la publiques ni la compartas.
+Nothing TSchool utiliza **Gemini 3.8 Flash** para las consultas normales mediante el endpoint compatible con OpenAI. Las investigaciones y noticias utilizan **Gemini 4 Neon** mediante la API Interactions y Google Search, que permite consultar información web reciente y devolver fuentes. La integración normal conserva el soporte de imágenes para los comandos compatibles. La búsqueda web solo se ejecuta en `/investiga` y `/noticias`; requiere una API key de Google Gemini y está sujeta a cuotas y precios del proyecto. Protege tu API key: no la publiques ni la compartas.
 
 Reinicia el bot para aplicar los cambios:
 
@@ -131,7 +131,8 @@ Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tare
 |:--|:--|
 | `/tarea [indicaciones]` | Resuelve tareas con texto. |
 | `/explica <tema>` | Explica un tema con idea principal, ejemplo y error común. |
-| `/investiga <tema>` | Resume información con fuente de Wikipedia. También `/investigar`. |
+| `/investiga <tema>` | Investiga en la web y presenta fuentes verificables. También `/investigar`. |
+| `/noticias <tema>` | Consulta noticias recientes con fecha de publicación, resumen y enlaces. |
 | `/libros [nivel] [grado]` | Libros oficiales de CONALITEG de tu nivel y grado, con enlace (`/libros primaria 3`). Solo da el enlace: el bot no lee el contenido de los libros. |
 | `/ia <pregunta>` | Consulta libre a la IA. Usa `/ia borrar` para borrar la charla. |
 | `/ia always true\|null\|false` | Activa respuestas automáticas: al mencionar "ia", a todos los mensajes privados o desactiva el modo. |
@@ -143,6 +144,7 @@ Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tare
 | `/faltan 15/12 Examen` | Cuenta regresiva para una fecha. |
 | `/recordar 30 min estudiar` | Programa un recordatorio de hasta 24 horas. También: `lista` y `borrar <id>`. Los recordatorios se conservan tras reiniciar. |
 | `/agenda` | Consulta tu agenda. Admite `add`, `done` y `del`. |
+| `/calendario [MM/AAAA]` | Muestra el calendario del mes y tus entregas pendientes. |
 | `/sticker` | Convierte una foto o video en sticker. |
 | `/nivel <nivel>` | Configura primaria, secundaria, bachillerato o universidad. |
 | `/traducir <de> <a> <texto>` | Traduce texto, por ejemplo `/traducir es en Hola`. |
@@ -283,7 +285,7 @@ Consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/MAINTENANCE.md](do
 
 La documentación adicional está disponible en:
 
-- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.4.75**, 3 de diciembre de 2026).
+- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.4.76**, 3 de diciembre de 2026).
 - [SECURITY.md](SECURITY.md) — reporte de vulnerabilidades y seguridad.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — guía para contribuir.
 
