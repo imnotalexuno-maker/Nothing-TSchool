@@ -43,6 +43,7 @@
 - [Actualización](#actualización)
 - [Control y mantenimiento](#control-y-mantenimiento)
 - [Solución de problemas](#solución-de-problemas)
+- [Arquitectura](#arquitectura-del-proyecto)
 - [Documentación y contribuciones](#documentación-y-contribuciones)
 
 ## Instalación
@@ -256,6 +257,24 @@ Ejecuta estos comandos desde la carpeta del proyecto:
 | Un recordatorio no llegó | El bot debe estar conectado a la hora programada; revisa `/recordar lista`. |
 | No inicia tras reiniciar Android | Instala Termux:Boot desde la misma fuente que Termux y ábrelo una vez. |
 | La terminal parece bloqueada | Pulsa `Ctrl + C` y vuelve a ejecutar el comando necesario. |
+
+## Arquitectura del proyecto
+
+La estructura modular está organizada por responsabilidades:
+
+- `src/commands/`: comandos de WhatsApp.
+- `src/core/`: enrutamiento, permisos, límites y texto.
+- `src/domain/`: reglas de negocio y cálculos.
+- `src/diagnostics/`: diagnóstico del proceso y recursos locales.
+- `src/services/`: IA, HTTP, medios, stickers, agenda y auditoría.
+- `src/store/`: perfiles, roles y persistencia.
+- `src/utils/`: utilidades reutilizables, incluida escritura JSON atómica.
+- `test/`: pruebas automatizadas.
+- `docs/`: arquitectura y mantenimiento.
+
+Consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/MAINTENANCE.md](docs/MAINTENANCE.md) para conocer el flujo interno y cómo preparar parches.
+
+`npm run verify` ejecuta las comprobaciones de sintaxis y todas las pruebas en un solo comando.
 
 ## Documentación y contribuciones
 
