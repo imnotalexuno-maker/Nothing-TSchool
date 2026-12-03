@@ -6,7 +6,6 @@
 
 export const PALABRA_DEFECTO = 'ia';
 const RESERVADAS = ['always', 'true', 'false', 'null', 'then', 'behavior', 'reset', PALABRA_DEFECTO];
-export const MAX_COMPORTAMIENTO = 400;
 
 // Apodo: una sola palabra de 2 a 20 letras o números. Devuelve el apodo en minúsculas o null si no sirve.
 export function validarApodo(texto) {

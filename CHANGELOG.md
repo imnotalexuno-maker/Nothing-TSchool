@@ -3,6 +3,12 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.70] - 2026-12-02
+
+### Cambiado
+- `/ia behavior` ya no tiene un límite artificial de 400 caracteres. El texto personalizado se guarda completo; siguen aplicando los límites técnicos de WhatsApp y del proveedor de IA.
+- La versión del proyecto se actualiza a `0.4.70`.
+
 ## [0.4.69] - 2026-12-02
 
 ### Añadido

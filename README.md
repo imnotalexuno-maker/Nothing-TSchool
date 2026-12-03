@@ -134,6 +134,8 @@ Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tare
 | `/investiga <tema>` | Resume información con fuente de Wikipedia. También `/investigar`. |
 | `/libros [nivel] [grado]` | Libros oficiales de CONALITEG de tu nivel y grado, con enlace (`/libros primaria 3`). Solo da el enlace: el bot no lee el contenido de los libros. |
 | `/ia <pregunta>` | Consulta libre a la IA. Usa `/ia borrar` para borrar la charla. |
+| `/ia always true\|null\|false` | Activa respuestas automáticas: al mencionar "ia", a todos los mensajes privados o desactiva el modo. |
+| `/ia behavior <texto>` | Personaliza el estilo de la IA automática sin un límite artificial de caracteres. Usa `reset` para restaurar el estilo normal. |
 | `/calc <problema>` | Resuelve problemas con procedimiento. |
 | `/calc rapido <expresión>` | Calculadora sin IA. |
 | `/promedio 8 9 7.5` | Calcula promedios; admite pesos, por ejemplo `8:30 9:20`. |

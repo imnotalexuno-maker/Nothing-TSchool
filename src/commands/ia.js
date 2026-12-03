@@ -1,6 +1,6 @@
 import { askAI } from '../services/ai.js';
 import { clean } from '../core/security.js';
-import { MAX_COMPORTAMIENTO, PALABRA_DEFECTO, normalizarComportamiento, promptLibre, validarApodo } from '../domain/ia-modo.js';
+import { PALABRA_DEFECTO, normalizarComportamiento, promptLibre, validarApodo } from '../domain/ia-modo.js';
 import { LIMITS } from '../domain/plans.js';
 import { forget, recall, remember } from '../services/chat.js';
 import { iaModoDe, setIaModo } from '../store/ia-modo.js';
@@ -60,9 +60,6 @@ async function comportamiento(ctx) {
   if (texto.toLowerCase() === 'reset') {
     setIaModo(ctx.jid, { comportamiento: null });
     return ctx.reply('🤖 Listo. Volví al comportamiento normal de este chat.');
-  }
-  if (texto.length > MAX_COMPORTAMIENTO) {
-    return ctx.reply(`El comportamiento no puede pasar de ${MAX_COMPORTAMIENTO} caracteres.`);
   }
   setIaModo(ctx.jid, { comportamiento: texto });
   return ctx.reply(
