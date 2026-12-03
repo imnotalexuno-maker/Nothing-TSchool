@@ -10,7 +10,7 @@ Nothing TSchool utiliza la API nativa Interactions de Gemini:
 - Imágenes enviadas como contenido multimodal nativo.
 - Los proveedores personalizados conservan compatibilidad con chat completions de OpenAI.
 
-Modelo predeterminado: gemini-4-hydrogen. Alternativas configurables: gemini-4-neon, gemini-3.8-flash y gemini-3.5-flash-lite. Disponibilidad y cuota dependen de Google AI Studio y de la cuenta.
+Modelo predeterminado: gemini-4-hydrogen. Alternativas configurables: gemini-4-neon y gemini-4-carbon (requieren facturación), gemini-3.8-flash y gemini-3.5-flash-lite (sin facturación). La disponibilidad y las cuotas dependen de Google AI Studio y de la cuenta.
 
 Reconfigura con:
 
