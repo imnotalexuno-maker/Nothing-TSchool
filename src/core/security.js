@@ -1,19 +1,40 @@
 // Utilidades de seguridad: límite de uso, anti-eco y saneado de texto.
 
 export class RateLimiter {
-  constructor({ max, windowMs }) {
+  constructor({ max, windowMs, now = () => Date.now(), maxKeys = 5000 }) {
     this.max = max;
     this.windowMs = windowMs;
+    this.now = now;
+    this.maxKeys = maxKeys;
     this.hits = new Map();
   }
 
   allow(key) {
-    const now = Date.now();
-    const arr = (this.hits.get(key) || []).filter((t) => now - t < this.windowMs);
-    arr.push(now);
-    this.hits.set(key, arr);
-    if (this.hits.size > 5000) this.hits.clear(); // evita crecer sin límite
-    return arr.length <= this.max;
+    const now = this.now();
+    const previous = this.hits.get(key) || [];
+    const active = previous.filter((timestamp) => now - timestamp < this.windowMs);
+
+    if (active.length >= this.max) {
+      this.hits.set(key, active);
+      return false;
+    }
+
+    active.push(now);
+    this.hits.delete(key);
+    this.hits.set(key, active);
+
+    if (this.hits.size > this.maxKeys) {
+      for (const [candidate, timestamps] of this.hits) {
+        if (!timestamps.some((timestamp) => now - timestamp < this.windowMs)) {
+          this.hits.delete(candidate);
+        }
+        if (this.hits.size <= this.maxKeys) break;
+      }
+      while (this.hits.size > this.maxKeys) {
+        this.hits.delete(this.hits.keys().next().value);
+      }
+    }
+    return true;
   }
 }
 
