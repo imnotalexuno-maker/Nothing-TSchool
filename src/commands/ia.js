@@ -1,31 +1,50 @@
 import { askAI } from '../services/ai.js';
 import { clean } from '../core/security.js';
-import { IA_LIBRE } from '../domain/ia-modo.js';
+import { IA_LIBRE, PALABRA_DEFECTO, validarApodo } from '../domain/ia-modo.js';
 import { LIMITS } from '../domain/plans.js';
 import { forget, recall, remember } from '../services/chat.js';
-import { setIaSiempre } from '../store/ia-modo.js';
+import { setIaModo } from '../store/ia-modo.js';
 
 const RESET = ['borrar', 'reiniciar', 'olvidar'];
 
-// "/ia always true" o "/ia always false": responder a cualquier mensaje que diga "ia", en este chat.
+const describirModo = ({ modo, apodo }, p) => {
+  if (modo === 'off') return `🤖 Modo IA siempre desactivado. Usa ${p}ia <pregunta>.`;
+  if (modo === 'todo') return `🤖 Modo IA siempre: respondo a todos los mensajes de este chat. ${p}ia always false lo apaga.`;
+  return `🤖 Modo IA activado: respondo cuando alguien diga "${apodo || PALABRA_DEFECTO}". ${p}ia always false lo apaga.`;
+};
+
+// "/ia always true | null | false" y "/ia always true then <apodo>".
 async function modoSiempre(ctx) {
-  const valor = (ctx.args[1] || '').toLowerCase();
-  if (valor !== 'true' && valor !== 'false') {
-    return ctx.reply(`Uso: ${ctx.prefix}ia always true (activa) o ${ctx.prefix}ia always false (desactiva)`);
+  const p = ctx.prefix;
+  const [, opcionArg, conector, apodoArg] = ctx.args;
+  const opcion = (opcionArg || '').toLowerCase();
+  const uso =
+    `Uso: ${p}ia always true | null | false\n` +
+    `${p}ia always true then <apodo> → responde a ese apodo en vez de "ia"`;
+
+  if (!['true', 'null', 'false'].includes(opcion)) return ctx.reply(uso);
+  const conApodo = conector !== undefined;
+  if (conApodo && (opcion !== 'true' || conector.toLowerCase() !== 'then')) return ctx.reply(uso);
+
+  let apodo;
+  if (conApodo) {
+    apodo = validarApodo(apodoArg);
+    if (!apodo) {
+      return ctx.reply(
+        'El apodo debe ser una sola palabra de 2 a 20 letras o números. No puede ser "ia", "always", "true", "false", "null" ni "then".'
+      );
+    }
   }
-  if (ctx.isGroup && !ctx.isAdmin) {
-    return ctx.reply('🔒 En grupos, solo el dueño o un admin puede activar el modo IA siempre.');
-  }
-  const on = valor === 'true';
-  setIaSiempre(ctx.jid, on);
-  return ctx.reply(
-    on
-      ? `🤖 Modo IA siempre activado en este chat. Responderé a los mensajes que digan "ia", sin escribir ${ctx.prefix}ia. Para desactivarlo: ${ctx.prefix}ia always false`
-      : `🤖 Modo IA siempre desactivado. Vuelve a usar ${ctx.prefix}ia <pregunta>.`
-  );
+  if (ctx.isGroup && !ctx.isAdmin) return ctx.reply('🔒 En grupos, solo el dueño o un admin puede cambiar el modo IA siempre.');
+  // "null" responde a todo: en un grupo sería spam, así que solo en chats privados.
+  if (opcion === 'null' && ctx.isGroup) return ctx.reply(`🔒 En grupos no puedo responder a todos los mensajes. Usa ${p}ia always true.`);
+
+  const modo = opcion === 'false' ? 'off' : opcion === 'null' ? 'todo' : 'palabra';
+  const cambio = apodo ? { modo, apodo } : { modo };
+  return ctx.reply(describirModo(setIaModo(ctx.jid, cambio), p));
 }
 
-// Mensaje que dice "ia" en un chat con el modo activo: IA libre, sin tutor, sin nivel y sin memoria.
+// Mensaje que responde por el modo IA siempre: IA libre, sin tutor, sin nivel y sin memoria.
 async function preguntaLibre(ctx) {
   const pregunta = clean(ctx.argText, 800);
   if (!pregunta) return;
@@ -37,8 +56,8 @@ async function preguntaLibre(ctx) {
 
 export default {
   name: 'ia',
-  desc: 'Pregunta a la IA; en Pro y Ultra recuerda la charla 15 min. Con "always true" responde sin escribir /ia',
-  usage: '<pregunta> | borrar | always true|false',
+  desc: 'Pregunta a la IA; en Pro y Ultra recuerda la charla 15 min. Con "always" responde sin escribir /ia',
+  usage: '<pregunta> | borrar | always true|null|false',
   async run(ctx) {
     if (ctx.libre) return preguntaLibre(ctx);
     const primera = (ctx.args[0] || '').toLowerCase();
@@ -52,7 +71,7 @@ export default {
       return ctx.reply(
         `Uso: ${ctx.prefix}ia <pregunta>\nEj: ${ctx.prefix}ia ¿qué es un número primo?\n` +
           `${ctx.prefix}ia borrar → olvida la charla (Pro y Ultra)\n` +
-          `${ctx.prefix}ia always true → responde a cualquier mensaje que diga "ia" (false lo desactiva)`
+          `${ctx.prefix}ia always true → responde cuando digan "ia" (o el apodo que pongas con "then"); null responde a todo; false lo apaga`
       );
     }
     if (!(await ctx.useAI())) return;

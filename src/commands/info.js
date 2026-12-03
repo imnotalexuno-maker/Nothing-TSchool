@@ -7,6 +7,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const REPO = 'https://github.com/imnotalexuno-maker/Nothing-TSchool';
 
 const NOVEDADES = [
+  ['0.4.68', '`/ia always true then <apodo>` responde al apodo en vez de "ia". `/ia always null` responde a todo en chats privados.'],
   ['0.4.67', '`/ia always true` responde a cualquier mensaje que diga "ia", sin escribir `/ia`. `/ia always false` lo desactiva.'],
   ['0.4.66', 'La IA conoce los títulos oficiales de CONALITEG de tu nivel cuando preguntas por un libro. Sigue sin leer su contenido.'],
   ['0.4.65', 'Región México: la IA usa el sistema educativo mexicano como referencia y precios en pesos. Nuevo `/libros`: libros oficiales de CONALITEG por nivel y grado, con enlace.'],
