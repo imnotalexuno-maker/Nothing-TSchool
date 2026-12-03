@@ -139,7 +139,7 @@ Usa `#menu` en privado o `/menu` en grupos para ver los comandos organizados por
 | `/libros [nivel] [grado]` | Libros oficiales de CONALITEG de tu nivel y grado, con enlace (`/libros primaria 3`). Solo da el enlace: el bot no lee el contenido de los libros. |
 | `/ia <pregunta>` | Consulta libre a la IA. Usa `/ia borrar` para borrar la charla. |
 | `/ia always true\|null\|false` | Activa respuestas automáticas: al mencionar "ia", a todos los mensajes privados o desactiva el modo. |
-| `/ia behavior <texto>` | Personaliza el estilo de la IA automática sin un límite artificial de caracteres. Usa `reset` para restaurar el estilo normal.
+| `/ia behavior <texto>` | Personaliza el estilo de la IA automática sin un límite artificial de caracteres. Usa `reset` para restaurar el estilo normal. |
 | `/ia memoria on\|off\|status\|clear` | Activa, pausa, consulta o borra la memoria persistente del chat. En grupos, solo admins pueden administrarla. |
 | `/calc <problema>` | Resuelve problemas con procedimiento. |
 | `/calc rapido <expresión>` | Calculadora sin IA. |
