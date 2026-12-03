@@ -7,6 +7,8 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const REPO = 'https://github.com/imnotalexuno-maker/Nothing-TSchool';
 
 const NOVEDADES = [
+  ['0.4.76', 'Gemini actualizado: fecha y hora local en el contexto, investigación web con Google Search, `/noticias` con fuentes y `/calendario` mensual.'],
+  ['0.4.75', 'Memoria conversacional persistente y separada por chat y grupo, activable con `/ia memoria on`.'],
   ['0.4.69', '`/ia behavior <cómo responder>` personaliza la IA de los modos "always". `/ia always null` ahora responde como persona normal.'],
   ['0.4.68', '`/ia always true then <apodo>` responde al apodo en vez de "ia". `/ia always null` responde a todo en chats privados.'],
   ['0.4.67', '`/ia always true` responde a cualquier mensaje que diga "ia", sin escribir `/ia`. `/ia always false` lo desactiva.'],
@@ -64,14 +66,14 @@ export default {
       '• Plan de estudio que se agrega a tu agenda (Ultra): `/estudio`',
       '• Promedios, conversiones y cuentas regresivas: `/promedio`, `/convertir`, `/faltan`',
       '• Recordatorios: `/recordar 30 min estudiar`',
-      '• Investigación con fuente de Wikipedia: `/investiga`',
+      '• Investigación web con fuentes: `/investiga` · Noticias recientes: `/noticias`',
       '• Libros oficiales de CONALITEG por nivel y grado, con enlace: `/libros primaria 3`',
-      '• Agenda con fechas: `/agenda` · Stickers: `/sticker`',
+      '• Agenda y calendario mensual: `/agenda`, `/calendario` · Stickers: `/sticker`',
       '• Perfil y suscripción: `/perfil` (admins pueden ver el de otra persona)',
       '',
       '*Arquitectura*',
       '• `src/core`: manejador de mensajes, permisos, cuotas y anti-spam',
-      '• `src/services`: IA (Gemini), memoria corta, recordatorios, stickers con ffmpeg y HTTP seguro',
+      '• `src/services`: Gemini, investigación web, memoria conversacional, recordatorios, stickers y HTTP seguro',
       '• `src/domain`: reglas puras (calculadora, planes, fechas, unidades, promedios)',
       '• `src/store`: datos en JSON (roles, suscripciones, perfiles, agenda)',
       '• `src/commands`: un archivo por comando; se carga solo',
