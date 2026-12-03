@@ -58,17 +58,19 @@ export default {
       ...NOVEDADES.map(([v, t]) => `• v${v}: ${t.replaceAll('/', ctx.prefix)}`),
       '',
       '*Funciones*',
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
+      ...[
+        '• Tareas con texto (y fotos en Pro y Ultra): /tarea',
+        '• Calculadora con procedimiento de IA: /calc (sin IA: /calc rapido)',
+        '• Explicaciones, quiz, redacción y resumen: /explica, /quiz, /redacta, /resumen',
+        '• Corrección de tus respuestas con nota (Ultra): /corregir',
+        '• Plan de estudio que se agrega a tu agenda (Ultra): /estudio',
+        '• Promedios, conversiones y cuentas regresivas: /promedio, /convertir, /faltan',
+        '• Recordatorios: /recordar 30 min estudiar',
+        '• Investigación con fuente de Wikipedia: /investiga',
+        '• Libros oficiales de CONALITEG por nivel y grado, con enlace: /libros primaria 3',
+        '• Agenda con fechas: /agenda · Stickers: /sticker',
+        '• Perfil y suscripción: /perfil (admins pueden ver el de otra persona)'
+      ].map((line) => line.replaceAll('/', ctx.prefix)),
       '',
       '*Arquitectura*',
       '• `src/core`: manejador de mensajes, permisos, cuotas y anti-spam',
