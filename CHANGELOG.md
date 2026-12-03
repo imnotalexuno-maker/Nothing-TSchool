@@ -10,7 +10,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Contexto automático de fecha y hora actual en la zona BOT_TZ (por defecto America/Mexico_City).
 - /calendario [MM/AAAA]: vista mensual conectada con las entregas pendientes de la agenda personal.
 - /noticias <tema> [24h|7d|30d]: consulta titulares recientes de GDELT con enlaces directos y fechas disponibles.
-- Configurador con selección de Gemini 4 Hydrogen, Gemini 4 Neon, Gemini 3.8 Flash y Gemini 3.5 Flash-Lite.
+- Configurador con selección de Gemini 4 Hydrogen, Gemini 4 Neon, Gemini 4 Carbon, Gemini 3.8 Flash y Gemini 3.5 Flash-Lite; distingue modelos que requieren facturación.
 
 ### Mejorado
 - Modelo predeterminado actualizado a gemini-4-hydrogen; alternativa equilibrada gemini-3.8-flash.
