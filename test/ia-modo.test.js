@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { IA_LIBRE, debeResponder, mencionaPalabra, validarApodo } from '../src/domain/ia-modo.js';
+import { debeResponder, mencionaPalabra, normalizarComportamiento, promptLibre, validarApodo } from '../src/domain/ia-modo.js';
 
 test('el apodo es una sola palabra de 2 a 20 letras o números, en minúsculas', () => {
   assert.equal(validarApodo('Ayuda'), 'ayuda');
@@ -13,7 +13,7 @@ test('el apodo es una sola palabra de 2 a 20 letras o números, en minúsculas',
 });
 
 test('el apodo no puede ser una palabra reservada del comando', () => {
-  for (const reservada of ['ia', 'true', 'false', 'null', 'then', 'always']) {
+  for (const reservada of ['ia', 'true', 'false', 'null', 'then', 'always', 'behavior', 'reset']) {
     assert.equal(validarApodo(reservada), null, reservada);
   }
 });
@@ -40,6 +40,23 @@ test('en modo todo responde a cualquier texto; apagado o vacío no responde', ()
   assert.equal(debeResponder(null, 'oye ia'), false);
 });
 
-test('la IA libre no decide la materia ni la tarea', () => {
-  assert.match(IA_LIBRE, /No le digas qué materia estudiar ni qué tarea resolver/);
+test('por defecto, "always null" habla como persona normal y "always true" como asistente', () => {
+  const persona = promptLibre({ modo: 'todo', comportamiento: null });
+  const asistente = promptLibre({ modo: 'palabra', comportamiento: null });
+  assert.match(persona, /persona normal de WhatsApp/);
+  assert.match(persona, /si eres una IA o una persona, di que eres una IA/);
+  assert.match(asistente, /propósito general/);
+  assert.match(asistente, /No le digas qué materia estudiar ni qué tarea resolver/);
+});
+
+test('un comportamiento personalizado reemplaza el estilo, pero las reglas base siguen al final', () => {
+  const texto = promptLibre({ modo: 'todo', comportamiento: 'responde con emojis y muy corto' });
+  assert.match(texto, /responde con emojis y muy corto/);
+  assert.doesNotMatch(texto, /persona normal de WhatsApp/);
+  assert.ok(texto.indexOf('responde con emojis') < texto.indexOf('No inventes datos'));
+});
+
+test('el comportamiento se limpia de espacios sobrantes', () => {
+  assert.equal(normalizarComportamiento('  hola   mundo  '), 'hola mundo');
+  assert.equal(normalizarComportamiento('   '), '');
 });
