@@ -75,13 +75,14 @@ function terms(text) {
 
 // Recupera el contexto reciente y algunos mensajes antiguos relacionados con la pregunta.
 // El registro completo permanece en disco; solo una selección acotada se envía al modelo.
-export function getMemoryHistory(jid, query = '') {
+export function getMemoryHistory(jid, query = '', excludeLatest = false) {
   if (!isMemoryEnabled(jid)) return [];
   const entries = readEntries(jid);
-  if (!entries.length) return [];
-  const recentStart = Math.max(0, entries.length - RECENT_LIMIT);
+  const end = Math.max(0, entries.length - (excludeLatest ? 1 : 0));
+  if (!end) return [];
+  const recentStart = Math.max(0, end - RECENT_LIMIT);
   const selected = new Set();
-  for (let i = recentStart; i < entries.length; i++) selected.add(i);
+  for (let i = recentStart; i < end; i++) selected.add(i);
 
   const queryTerms = [...new Set(terms(query))];
   if (queryTerms.length) {
