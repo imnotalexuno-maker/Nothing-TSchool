@@ -1,6 +1,5 @@
 // Cliente HTTP endurecido: solo HTTPS, solo hosts permitidos, timeout y tamaño máximo.
 const ALLOWED = new Set([
-  'es.wikipedia.org',
   'api.mymemory.translated.net',
   'api.openai.com',
   'api.groq.com',
