@@ -8,6 +8,7 @@ import { appendMemoryEntry, isMemoryEnabled } from '../services/memory.js';
 import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
 import { debeResponder } from '../domain/ia-modo.js';
+import { prefixForChat } from '../domain/chat-prefix.js';
 import { iaModoDe } from '../store/ia-modo.js';
 import { consumeAI, getLevel, refundAI, touch } from '../store/users.js';
 import { addImage } from '../services/inbox.js';
@@ -16,7 +17,6 @@ import { RateLimiter, jidToNumber, markSent, wasSent } from './security.js';
 import { splitText } from './text.js';
 import { ROOT } from '../paths.js';
 
-export const prefixForChat = (isGroup) => isGroup ? '/' : '#';
 const MAX_TEXT = 6000; // resumen y corrección aceptan textos largos (plan Ultra)
 export const commands = new Map();
 const limiter = new RateLimiter({ max: 8, windowMs: 10_000 }); // anti-spam general
