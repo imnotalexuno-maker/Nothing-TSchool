@@ -106,17 +106,14 @@ async function preguntaLibre(ctx) {
   if (!pregunta) return;
   if (!(await ctx.useAI())) return;
   ctx.typing();
-  const history = getMemoryHistory(ctx.jid, pregunta);
+  const history = getMemoryHistory(ctx.jid, pregunta, true);
   const answer = await askAI({
     system: promptLibre(iaModoDe(ctx.jid)),
     text: pregunta,
     history,
     maxTokens: 800
   });
-  if (isMemoryEnabled(ctx.jid)) {
-    appendMemoryEntry(ctx.jid, { role: 'user', content: pregunta, speaker: ctx.speaker });
-    appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
-  }
+  if (isMemoryEnabled(ctx.jid)) appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
   await ctx.replyLong(answer);
 }
 
@@ -152,12 +149,12 @@ export default {
     ctx.typing();
     const persistent = isMemoryEnabled(ctx.jid);
     const legacyLimit = LIMITS[ctx.plan].memoryMessages;
+    if (persistent) appendMemoryEntry(ctx.jid, { role: 'user', content: question, speaker: ctx.speaker });
     const history = persistent
-      ? getMemoryHistory(ctx.jid, question)
+      ? getMemoryHistory(ctx.jid, question, true)
       : legacyLimit > 0 ? recall(ctx.senderNum) : [];
     const answer = await askAI({ level: ctx.level, text: question, history, maxTokens: 800 });
     if (persistent) {
-      appendMemoryEntry(ctx.jid, { role: 'user', content: question, speaker: ctx.speaker });
       appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
     } else {
       remember(ctx.senderNum, legacyLimit, question, answer);
