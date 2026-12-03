@@ -32,3 +32,9 @@ test('status consulta el modo sin modificarlo', () => {
 test('los grupos no pueden activar el modo de respuesta a todos', () => {
   assert.deepEqual(parseAlwaysMode(['always', 'null'], true), { error: 'group-all' });
 });
+
+test('rechaza parámetros extra en el modo privado', () => {
+  assert.deepEqual(parseAlwaysMode(['always', 'true', 'but', 'private', 'extra'], false), {
+    error: 'private-only'
+  });
+});
