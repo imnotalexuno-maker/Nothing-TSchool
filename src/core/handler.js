@@ -6,6 +6,8 @@ import * as cfg from '../store/config.js';
 import { aiEnabled } from '../services/ai.js';
 import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
+import { mencionaIA } from '../domain/ia-modo.js';
+import { iaSiempreActivo } from '../store/ia-modo.js';
 import { consumeAI, getLevel, refundAI, touch } from '../store/users.js';
 import { addImage } from '../services/inbox.js';
 import { downloadImage } from '../services/media.js';
@@ -93,11 +95,14 @@ export async function handleMessage(sock, m) {
   };
   const typing = () => sock.sendPresenceUpdate('composing', jid).catch(() => {});
 
-  const text = fullText.slice(0, MAX_TEXT);
+  let text = fullText.slice(0, MAX_TEXT);
+  let libre = false; // mensaje sin "/" que va a la IA por el modo "IA siempre"
   if (!text.startsWith(PREFIX)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
-    return;
+    if (!mencionaIA(text) || !iaSiempreActivo(jid)) return;
+    text = `${PREFIX}ia ${text}`;
+    libre = true;
   }
 
   const parts = text.slice(PREFIX.length).trim().split(/\s+/);
@@ -147,7 +152,7 @@ export async function handleMessage(sock, m) {
     argText: args.join(' '),
     content, contextInfo, quoted,
     senderNum, principal, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
-    prefix: PREFIX, commands, send, reply, replyLong, typing, useAI
+    prefix: PREFIX, commands, send, reply, replyLong, typing, useAI, libre
   };
 
   touch(senderNum);
