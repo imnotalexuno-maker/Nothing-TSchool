@@ -26,3 +26,15 @@ test('markSent y wasSent detectan mensajes propios', () => {
   assert.equal(wasSent('TEST-ID-1'), true);
   assert.equal(wasSent('TEST-ID-2'), false);
 });
+
+test('RateLimiter conserva ventanas activas y expulsa claves antiguas al llegar al límite', () => {
+  let now = 0;
+  const rl = new RateLimiter({ max: 1, windowMs: 100, now: () => now, maxKeys: 2 });
+  assert.equal(rl.allow('a'), true);
+  assert.equal(rl.allow('a'), false);
+  assert.equal(rl.allow('b'), true);
+  assert.equal(rl.allow('c'), true);
+  assert.ok(rl.hits.size <= 2);
+  now = 101;
+  assert.equal(rl.allow('c'), true);
+});
