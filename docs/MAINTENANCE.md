@@ -3,8 +3,8 @@
 ## Comprobación local
 
 ```bash
-npm run check
-npm test
+npm run verify
+npm run audit
 npm run audit
 ```
 
