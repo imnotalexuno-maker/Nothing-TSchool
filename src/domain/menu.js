@@ -5,13 +5,14 @@ export const SECTIONS = [
   { title: '📝 Tareas y estudio', lines: [
     '/tarea [indicaciones] — resuelve con texto (fotos: Pro)',
     '/explica <tema> — explícalo paso a paso',
-    '/investiga <tema> — resumen con fuente de Wikipedia',
+    '/investiga <tema> — investigación web con fuentes',
     '/libros [nivel] [grado] — libros oficiales de CONALITEG, con enlace',
     '/quiz <tema> [n] — preguntas de repaso (Pro)',
     '/redacta <tipo> <tema> — ensayo, resumen, correo… (Pro)',
     '/resumen <texto> — resume un texto o el mensaje que respondes (Pro)',
     '/corregir <tema> + tus respuestas — nota y retroalimentación (Ultra)',
-    '/estudio <DD/MM> <tema> — plan de estudio que va a tu agenda (Ultra)'
+    '/estudio <DD/MM> <tema> — plan de estudio que va a tu agenda (Ultra)',
+    '/noticias <tema> — noticias recientes con fecha y fuentes'
   ]},
   { title: '🧮 Matemáticas', lines: [
     '/calc <problema o expresión> — resuelve con IA y muestra el procedimiento',
@@ -20,6 +21,7 @@ export const SECTIONS = [
     '/convertir 5 km mi — longitud, masa, volumen, tiempo, datos y temperatura'
   ]},
   { title: '📅 Agenda', lines: [
+    '/calendario [MM/AAAA] — calendario mensual y fechas de entrega',
     '/agenda — tus pendientes',
     '/agenda add 15/12 <texto> — agrega con fecha',
     '/agenda done <n> · /agenda del <n>',
