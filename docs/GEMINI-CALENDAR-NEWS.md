@@ -24,7 +24,7 @@ Cada petición incluye fecha y hora calculadas al momento de la consulta usando 
 
 ## Calendario
 
-/ calendario muestra el mes actual. /calendario 12/2026 muestra diciembre de 2026. Las fechas se obtienen de las tareas pendientes de la agenda personal.
+/calendario muestra el mes actual. /calendario 12/2026 muestra diciembre de 2026. Las fechas se obtienen de las tareas pendientes de la agenda personal.
 
 ## Noticias
 
