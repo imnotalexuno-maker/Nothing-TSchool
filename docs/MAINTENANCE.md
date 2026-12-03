@@ -10,6 +10,8 @@ npm run audit
 
 ## Flujo de corrección
 
+Mantén cada cambio pequeño y verifica el comportamiento antes de preparar una versión.
+
 1. Reproducir el fallo sin incluir tokens ni datos privados en los registros.
 2. Identificar la capa responsable: `commands`, `core`, `domain`, `services` o `store`.
 3. Añadir una prueba que reproduzca el fallo.
