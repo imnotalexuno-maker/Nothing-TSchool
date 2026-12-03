@@ -79,7 +79,7 @@ export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false 
     TIP,
     '',
     '*CREADOR Y PROPIETARIO:* iAlex',
-    '*ASISTENTES DE DESARROLLO:* ChatGPT · Claude',
+    '*ASISTENTES DE DESARROLLO:* ChatGPT y Claude (asistentes de IA)',
     '',
     '_Consulta /perfil para ver tu suscripción y /info para conocer el proyecto._'
   ].join('\n');
