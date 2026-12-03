@@ -6,8 +6,8 @@ import * as cfg from '../store/config.js';
 import { aiEnabled } from '../services/ai.js';
 import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
-import { mencionaIA } from '../domain/ia-modo.js';
-import { iaSiempreActivo } from '../store/ia-modo.js';
+import { debeResponder } from '../domain/ia-modo.js';
+import { iaModoDe } from '../store/ia-modo.js';
 import { consumeAI, getLevel, refundAI, touch } from '../store/users.js';
 import { addImage } from '../services/inbox.js';
 import { downloadImage } from '../services/media.js';
@@ -100,7 +100,7 @@ export async function handleMessage(sock, m) {
   if (!text.startsWith(PREFIX)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
-    if (!mencionaIA(text) || !iaSiempreActivo(jid)) return;
+    if (!debeResponder(iaModoDe(jid), text)) return;
     text = `${PREFIX}ia ${text}`;
     libre = true;
   }

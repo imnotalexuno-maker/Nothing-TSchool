@@ -3,6 +3,15 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.68] - 2026-12-02
+
+### Añadido
+- `/ia always true then <apodo>`: en ese chat, el bot responde al apodo en vez de "ia" (p. ej. `/ia always true then ayuda` y luego "oye ayuda con esto").
+- `/ia always null`: en un chat privado, el bot responde a todos los mensajes sin necesitar "ia" ni apodo. En grupos no está permitido.
+
+### Cambiado
+- `/ia always true` conserva el apodo que ya tenga; `/ia always false` apaga el modo sin borrarlo.
+
 ## [0.4.67] - 2026-12-02
 
 ### Añadido
