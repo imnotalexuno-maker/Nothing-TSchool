@@ -139,7 +139,8 @@ async function linkFlow() {
 // Servicio de IA: Google Gemini (API compatible con OpenAI).
 const GEMINI = {
   base: 'https://generativelanguage.googleapis.com/v1beta/openai',
-  model: 'gemini-3.5-flash-lite'
+  model: 'gemini-3.8-flash',
+  searchModel: 'gemini-4-neon'
 };
 
 async function aiFlow() {
@@ -161,12 +162,13 @@ async function aiFlow() {
     throw new Error('No escribiste la API key.');
   }
 
-  const current = env.AI_BASE_URL === GEMINI.base && env.AI_MODEL ? env.AI_MODEL : GEMINI.model;
-  const model = ((await ask(`  Modelo (Enter para ${current}): `)) ?? cancelled()).trim() || current;
+  const configured = env.AI_BASE_URL === GEMINI.base ? env.AI_MODEL : '';
+  const current = !configured || configured === 'gemini-3.5-flash-lite' ? GEMINI.model : configured;
+  const model = ((await ask(`  Modelo de chat (Enter para ${current}): `)) ?? cancelled()).trim() || current;
   close();
 
-  writeEnv({ ...env, AI_API_KEY: key, AI_BASE_URL: GEMINI.base, AI_MODEL: model });
-  console.log(`\n  IA configurada con Gemini (${model}). Para aplicarla: npm stop && npm start\n`);
+  writeEnv({ ...env, AI_API_KEY: key, AI_BASE_URL: GEMINI.base, AI_MODEL: model, AI_SEARCH_MODEL: env.AI_SEARCH_MODEL || GEMINI.searchModel });
+  console.log(`\n  IA configurada con Gemini (${model}); investigación web: ${env.AI_SEARCH_MODEL || GEMINI.searchModel}. Para aplicarla: npm stop && npm start\n`);
 }
 
 const flow = process.argv[2] === 'ai' ? aiFlow : linkFlow;
