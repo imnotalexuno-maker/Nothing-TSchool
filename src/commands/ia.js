@@ -21,13 +21,17 @@ async function modoSiempre(ctx) {
   const p = ctx.prefix;
   const [, opcionArg, conector, apodoArg] = ctx.args;
   const opcion = (opcionArg || '').toLowerCase();
+  const alcancePrivado = conector?.toLowerCase() === 'but' && apodoArg?.toLowerCase() === 'private';
   const uso =
-    `Uso: ${p}ia always true | null | false\n` +
+    `Uso: ${p}ia always true | false | status\n` +
+    `${p}ia always true but private → responde a todos los mensajes privados\n` +
     `${p}ia always true then <apodo> → responde a ese apodo en vez de "ia"`;
 
+  if (opcion === 'status') return ctx.reply(describirModo(iaModoDe(ctx.jid), p));
   if (!['true', 'null', 'false'].includes(opcion)) return ctx.reply(uso);
-  const conApodo = conector !== undefined;
-  if (conApodo && (opcion !== 'true' || conector.toLowerCase() !== 'then')) return ctx.reply(uso);
+  const conApodo = conector !== undefined && !alcancePrivado;
+  if (alcancePrivado && (opcion !== 'true' || ctx.isGroup)) return ctx.reply('🔒 `but private` solo se puede activar en chats privados.');
+  if (conector !== undefined && !alcancePrivado && (opcion !== 'true' || conector.toLowerCase() !== 'then')) return ctx.reply(uso);
 
   let apodo;
   if (conApodo) {
@@ -39,9 +43,9 @@ async function modoSiempre(ctx) {
     }
   }
   if (ctx.isGroup && !ctx.isAdmin) return ctx.reply('🔒 En grupos, solo el dueño o un admin puede cambiar el modo IA siempre.');
-  if (opcion === 'null' && ctx.isGroup) return ctx.reply(`🔒 En grupos no puedo responder a todos los mensajes. Usa ${p}ia always true.`);
+  if ((opcion === 'null' || alcancePrivado) && ctx.isGroup) return ctx.reply(`🔒 En grupos no puedo responder a todos los mensajes. Usa ${p}ia always true.`);
 
-  const modo = opcion === 'false' ? 'off' : opcion === 'null' ? 'todo' : 'palabra';
+  const modo = opcion === 'false' ? 'off' : (opcion === 'null' || alcancePrivado) ? 'todo' : 'palabra';
   const cambio = apodo ? { modo, apodo } : { modo };
   return ctx.reply(describirModo(setIaModo(ctx.jid, cambio), p));
 }
@@ -58,7 +62,7 @@ async function memoria(ctx) {
   }
   if (accion === 'on') {
     setMemoryEnabled(ctx.jid, true);
-    return ctx.reply('🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa /ia memoria off para detener el registro o /ia memoria clear para borrar lo guardado.');
+    return ctx.reply('🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa ${p}ia memoria off para detener el registro o ${p}ia memoria clear para borrar lo guardado.');
   }
   if (accion === 'off') {
     setMemoryEnabled(ctx.jid, false);
@@ -156,7 +160,8 @@ export default {
           `${ctx.prefix}ia memoria status → consulta su estado\n` +
           `${ctx.prefix}ia memoria off → detiene el registro\n` +
           `${ctx.prefix}ia memoria clear → borra lo guardado\n` +
-          `${ctx.prefix}ia always true → responde cuando digan "ia"; false lo apaga\n` +
+          `${ctx.prefix}ia always true but private → responde a todos los mensajes privados\n` +
+          `${ctx.prefix}ia always status → consulta el modo actual\n` +
           `${ctx.prefix}ia behavior <cómo responder> → personaliza la IA libre`
       );
     }
