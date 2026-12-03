@@ -5,7 +5,6 @@
 ```bash
 npm run verify
 npm run audit
-npm run audit
 ```
 
 ## Flujo de corrección
