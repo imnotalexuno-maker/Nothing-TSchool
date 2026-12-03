@@ -1,5 +1,8 @@
 # Registro de cambios
 
+Todas las versiones notables de Nothing TSchool se documentan aquí.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
+
 ## [0.4.76] - 2026-12-02
 
 ### Añadido
@@ -19,9 +22,6 @@
 - La búsqueda web integrada requiere una API key de Google Gemini; se ejecuta solo en `/investiga` y `/noticias` para evitar búsquedas y costes en cada mensaje.
 - La disponibilidad, cuotas y precio de los modelos y de Google Search dependen del proyecto y del plan de Google AI.
 
-
-Todas las versiones notables de Nothing TSchool se documentan aquí.
-El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [0.4.75] - 2026-12-03
 
