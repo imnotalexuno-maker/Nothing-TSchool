@@ -1,28 +1,28 @@
 import fs from 'fs';
 import path from 'path';
-import { renderMenu, renderMenuCaption } from '../domain/menu.js';
+import { renderMenu } from '../domain/menu.js';
 import { LEVELS } from '../domain/levels.js';
 import { ROOT } from '../paths.js';
 
-const POSTER = path.join(ROOT, 'assets', 'menu-poster.jpg');
+const IMAGE = path.join(ROOT, 'assets', 'menu-image.jpg');
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
-let poster;
-function loadPoster() {
-  if (poster === undefined) {
+let image;
+function loadImage() {
+  if (image === undefined) {
     try {
-      poster = fs.readFileSync(POSTER);
+      image = fs.readFileSync(IMAGE);
     } catch {
-      poster = null;
+      image = null;
     }
   }
-  return poster;
+  return image;
 }
 
 export default {
   name: 'menu',
   aliases: ['ayuda', 'help'],
-  desc: 'Menú completo en una sola imagen',
+  desc: 'Menú con imagen y texto',
   async run(ctx) {
     const data = {
       version,
@@ -32,10 +32,9 @@ export default {
       isPrincipal: ctx.isPrincipal
     };
 
-    const image = loadPoster();
-    if (image) {
-      const caption = renderMenuCaption(data);
-      return ctx.send({ image, caption });
+    const media = loadImage();
+    if (media) {
+      await ctx.send({ image: media });
     }
 
     return ctx.replyLong(renderMenu(data));
