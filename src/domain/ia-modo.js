@@ -5,6 +5,38 @@
 // La IA de este modo es libre: no decide qué materia estudiar ni qué tarea resolver.
 
 export const PALABRA_DEFECTO = 'ia';
+
+/**
+ * Interpreta /ia always (grupos) o #ia always (privado).
+ * true but private activa respuestas a todos los mensajes solo en chats privados.
+ */
+export function parseAlwaysMode(args = [], isGroup = false) {
+  const [, rawOption, rawConnector, rawValue] = args;
+  const option = String(rawOption || '').toLowerCase();
+  const connector = String(rawConnector || '').toLowerCase();
+  const value = String(rawValue || '').toLowerCase();
+  if (option === 'status') return { action: 'status' };
+  if (!['true', 'null', 'false'].includes(option)) return { error: 'usage' };
+
+  const privateScope = connector === 'but' && value === 'private';
+  if (privateScope && (option !== 'true' || isGroup)) return { error: 'private-only' };
+
+  const hasConnector = rawConnector !== undefined && !privateScope;
+  if (hasConnector && (option !== 'true' || connector !== 'then')) return { error: 'usage' };
+
+  let apodo = null;
+  if (hasConnector) {
+    apodo = validarApodo(rawValue);
+    if (!apodo) return { error: 'nickname' };
+  }
+  if (isGroup && option === 'null') return { error: 'group-all' };
+
+  return {
+    mode: option === 'false' ? 'off' : (option === 'null' || privateScope) ? 'todo' : 'palabra',
+    apodo
+  };
+}
+
 const RESERVADAS = ['always', 'true', 'false', 'null', 'then', 'behavior', 'reset', PALABRA_DEFECTO];
 
 // Apodo: una sola palabra de 2 a 20 letras o números. Devuelve el apodo en minúsculas o null si no sirve.
