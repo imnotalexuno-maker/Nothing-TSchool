@@ -24,7 +24,7 @@
 
 ## ¿Qué es Nothing TSchool?
 
-**Nothing TSchool** es un asistente académico para WhatsApp desarrollado en Node.js y optimizado para ejecutarse en Termux sobre Android. Integra Google Gemini para ofrecer apoyo educativo mediante texto e imágenes, con herramientas de cálculo, investigación, organización y seguimiento de tareas. Su arquitectura modular permite gestionar funciones, niveles de acceso y servicios desde una sola plataforma.
+**Nothing TSchool** es un asistente académico para WhatsApp desarrollado en Node.js y optimizado para ejecutarse en Termux sobre Android. Está pensado para estudiantes de México: usa el sistema educativo de la SEP como referencia y enlaza los libros oficiales de CONALITEG. Integra Google Gemini para ofrecer apoyo educativo mediante texto e imágenes, con herramientas de cálculo, investigación, organización y seguimiento de tareas. Su arquitectura modular permite gestionar funciones, niveles de acceso y servicios desde una sola plataforma.
 
 - **Asistencia académica:** tareas, explicaciones, resúmenes y cuestionarios.
 - **Multimodalidad:** envía fotografías de ejercicios con los planes compatibles.
@@ -132,6 +132,7 @@ Usa `/menu` (o `/ayuda`) para ver los comandos organizados por categorías: Tare
 | `/tarea [indicaciones]` | Resuelve tareas con texto. |
 | `/explica <tema>` | Explica un tema con idea principal, ejemplo y error común. |
 | `/investiga <tema>` | Resume información con fuente de Wikipedia. También `/investigar`. |
+| `/libros [nivel] [grado]` | Libros oficiales de CONALITEG de tu nivel y grado, con enlace (`/libros primaria 3`). Solo da el enlace: el bot no lee el contenido de los libros. |
 | `/ia <pregunta>` | Consulta libre a la IA. Usa `/ia borrar` para borrar la charla. |
 | `/calc <problema>` | Resuelve problemas con procedimiento. |
 | `/calc rapido <expresión>` | Calculadora sin IA. |
