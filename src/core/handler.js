@@ -4,6 +4,7 @@ import { pathToFileURL } from 'url';
 import { normalizeMessageContent } from '@whiskeysockets/baileys';
 import * as cfg from '../store/config.js';
 import { aiEnabled } from '../services/ai.js';
+import { appendMemoryEntry, isMemoryEnabled } from '../services/memory.js';
 import { DAILY_AI, PLAN_NAME, planAtLeast } from '../domain/plans.js';
 import { LEVELS } from '../domain/levels.js';
 import { debeResponder } from '../domain/ia-modo.js';
@@ -100,6 +101,9 @@ export async function handleMessage(sock, m) {
   if (!text.startsWith(PREFIX)) {
     // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
     if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
+    if (text.trim() && isMemoryEnabled(jid)) {
+      appendMemoryEntry(jid, { role: 'user', content: text, speaker: m.pushName || senderNum });
+    }
     if (!debeResponder(iaModoDe(jid), text)) return;
     text = `${PREFIX}ia ${text}`;
     libre = true;
@@ -151,7 +155,7 @@ export async function handleMessage(sock, m) {
     sock, m, jid, isGroup, args,
     argText: args.join(' '),
     content, contextInfo, quoted,
-    senderNum, principal, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
+    senderNum, speaker: m.pushName || senderNum, principal, isAdmin, isPrincipal, plan, level: LEVELS[level] ? level : null,
     prefix: PREFIX, commands, send, reply, replyLong, typing, useAI, libre
   };
 

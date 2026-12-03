@@ -3,6 +3,23 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.75] - 2026-12-03
+
+### Añadido
+- Sistema de memoria conversacional persistente por JID de WhatsApp, independiente para cada chat privado y grupo.
+- Registro JSONL local de mensajes de texto y captions con permisos restrictivos; sobrevive reinicios de Termux y no requiere servicios externos ni dependencias nativas.
+- Recuperación híbrida ligera: últimos mensajes más coincidencias léxicas de mensajes anteriores, con límite de contexto para no enviar todo el archivo a Gemini.
+- `/ia memoria on|off|status|clear`: activación explícita, estado, pausa del registro y borrado. En grupos, solo admins pueden administrar la memoria compartida.
+- La memoria persistente funciona en modo académico y en modo libre (`/ia always`); se mantiene el historial temporal por plan cuando la memoria persistente está desactivada.
+
+### Seguridad y límites
+- La memoria está desactivada por defecto y requiere activación explícita. Al activarla en un grupo, se informa que se registrarán mensajes de texto de sus participantes.
+- Los datos se aíslan por JID y se guardan localmente en `data/memory/`; cada archivo de conversación tiene un límite de 20 MB.
+- Las imágenes sin caption, audios y otros medios binarios no se archivan en esta versión.
+
+### Cambiado
+- Versión del proyecto: `0.4.75`.
+
 ## [0.4.70] - 2026-12-02
 
 ### Cambiado

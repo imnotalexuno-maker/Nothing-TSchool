@@ -3,6 +3,7 @@ import { clean } from '../core/security.js';
 import { PALABRA_DEFECTO, normalizarComportamiento, promptLibre, validarApodo } from '../domain/ia-modo.js';
 import { LIMITS } from '../domain/plans.js';
 import { forget, recall, remember } from '../services/chat.js';
+import { appendMemoryEntry, clearMemory, getMemoryHistory, isMemoryEnabled, memoryStats, setMemoryEnabled } from '../services/memory.js';
 import { iaModoDe, setIaModo } from '../store/ia-modo.js';
 
 const RESET = ['borrar', 'reiniciar', 'olvidar'];
@@ -36,7 +37,6 @@ async function modoSiempre(ctx) {
     }
   }
   if (ctx.isGroup && !ctx.isAdmin) return ctx.reply('🔒 En grupos, solo el dueño o un admin puede cambiar el modo IA siempre.');
-  // "null" responde a todo: en un grupo sería spam, así que solo en chats privados.
   if (opcion === 'null' && ctx.isGroup) return ctx.reply(`🔒 En grupos no puedo responder a todos los mensajes. Usa ${p}ia always true.`);
 
   const modo = opcion === 'false' ? 'off' : opcion === 'null' ? 'todo' : 'palabra';
@@ -44,7 +44,39 @@ async function modoSiempre(ctx) {
   return ctx.reply(describirModo(setIaModo(ctx.jid, cambio), p));
 }
 
-// "/ia behavior <texto>": cómo responde la IA libre en este chat. Sin texto, muestra el actual.
+// Memoria persistente: se activa explícitamente porque registra mensajes de todo el chat.
+async function memoria(ctx) {
+  const p = ctx.prefix;
+  const accion = (ctx.args[1] || 'status').toLowerCase();
+  if (!['on', 'off', 'status', 'clear', 'borrar'].includes(accion)) {
+    return ctx.reply(`Uso: ${p}ia memoria on | off | status | clear`);
+  }
+  if (ctx.isGroup && !ctx.isAdmin && ['on', 'off', 'clear', 'borrar'].includes(accion)) {
+    return ctx.reply('🔒 En grupos, solo el dueño o un admin puede administrar la memoria compartida.');
+  }
+  if (accion === 'on') {
+    setMemoryEnabled(ctx.jid, true);
+    return ctx.reply('🧠 Memoria activada para este chat. Desde ahora guardaré los mensajes de texto y captions que lleguen aquí para mantener el contexto. En grupos, esto incluye los mensajes de sus participantes. Usa /ia memoria off para detener el registro o /ia memoria clear para borrar lo guardado.');
+  }
+  if (accion === 'off') {
+    setMemoryEnabled(ctx.jid, false);
+    return ctx.reply('🧠 Memoria desactivada. Dejo de registrar mensajes nuevos; los recuerdos existentes se conservan hasta que uses /ia memoria clear.');
+  }
+  if (accion === 'clear' || accion === 'borrar') {
+    clearMemory(ctx.jid);
+    forget(ctx.senderNum);
+    return ctx.reply('🧹 Memoria persistente de este chat borrada.');
+  }
+  const stats = memoryStats(ctx.jid);
+  return ctx.reply(
+    `🧠 Memoria de este chat: ${stats.enabled ? 'activada' : 'desactivada'}\n` +
+    `Mensajes guardados: ${stats.entries}\n` +
+    `Almacenamiento: ${(stats.bytes / 1024).toFixed(1)} KB\n` +
+    `Activar: ${p}ia memoria on\nDesactivar: ${p}ia memoria off\nBorrar: ${p}ia memoria clear`
+  );
+}
+
+// "/ia behavior <texto>": cómo responde la IA libre en este chat.
 async function comportamiento(ctx) {
   const p = ctx.prefix;
   const texto = normalizarComportamiento(ctx.args.slice(1).join(' '));
@@ -68,48 +100,65 @@ async function comportamiento(ctx) {
   );
 }
 
-// Mensaje que responde por el modo IA siempre: IA libre, sin tutor, sin nivel y sin memoria.
+// IA libre: usa el historial persistente del chat si está activado.
 async function preguntaLibre(ctx) {
   const pregunta = clean(ctx.argText, 800);
   if (!pregunta) return;
   if (!(await ctx.useAI())) return;
   ctx.typing();
-  const answer = await askAI({ system: promptLibre(iaModoDe(ctx.jid)), text: pregunta, maxTokens: 800 });
+  const history = getMemoryHistory(ctx.jid, pregunta, true);
+  const answer = await askAI({
+    system: promptLibre(iaModoDe(ctx.jid)),
+    text: pregunta,
+    history,
+    maxTokens: 800
+  });
+  if (isMemoryEnabled(ctx.jid)) appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
   await ctx.replyLong(answer);
 }
 
 export default {
   name: 'ia',
-  desc: 'Pregunta a la IA; en Pro y Ultra recuerda la charla 15 min. Con "always" responde sin escribir /ia',
-  usage: '<pregunta> | borrar | always true|null|false | behavior <cómo responder>',
+  desc: 'Consulta a la IA con memoria contextual persistente opcional por chat o grupo.',
+  usage: '<pregunta> | borrar | memoria on|off|status|clear | always true|null|false | behavior <estilo>',
   async run(ctx) {
     if (ctx.libre) return preguntaLibre(ctx);
     const primera = (ctx.args[0] || '').toLowerCase();
     if (primera === 'always') return modoSiempre(ctx);
     if (primera === 'behavior') return comportamiento(ctx);
+    if (primera === 'memoria' || primera === 'memory') return memoria(ctx);
     if (RESET.includes(primera)) {
+      if (ctx.isGroup && !ctx.isAdmin) return ctx.reply('🔒 En grupos, solo el dueño o un admin puede borrar la memoria compartida.');
+      clearMemory(ctx.jid);
       forget(ctx.senderNum);
-      return ctx.reply('🧹 Listo. Olvidé la conversación.');
+      return ctx.reply('🧹 Listo. Borré la memoria de este chat.');
     }
     const question = clean(ctx.argText, 800);
     if (!question) {
       return ctx.reply(
         `Uso: ${ctx.prefix}ia <pregunta>\nEj: ${ctx.prefix}ia ¿qué es un número primo?\n` +
-          `${ctx.prefix}ia borrar → olvida la charla (Pro y Ultra)\n` +
-          `${ctx.prefix}ia always true → responde cuando digan "ia" (o el apodo que pongas con "then"); null responde a todo; false lo apaga\n` +
-          `${ctx.prefix}ia behavior <cómo responder> → personaliza la IA de los modos "always"`
+          `${ctx.prefix}ia memoria on → activa memoria de este chat\n` +
+          `${ctx.prefix}ia memoria status → consulta su estado\n` +
+          `${ctx.prefix}ia memoria off → detiene el registro\n` +
+          `${ctx.prefix}ia memoria clear → borra lo guardado\n` +
+          `${ctx.prefix}ia always true → responde cuando digan "ia"; false lo apaga\n` +
+          `${ctx.prefix}ia behavior <cómo responder> → personaliza la IA libre`
       );
     }
     if (!(await ctx.useAI())) return;
     ctx.typing();
-    const memory = LIMITS[ctx.plan].memoryMessages;
-    const answer = await askAI({
-      level: ctx.level,
-      text: question,
-      history: memory > 0 ? recall(ctx.senderNum) : [],
-      maxTokens: 800
-    });
-    remember(ctx.senderNum, memory, question, answer);
+    const persistent = isMemoryEnabled(ctx.jid);
+    const legacyLimit = LIMITS[ctx.plan].memoryMessages;
+    if (persistent) appendMemoryEntry(ctx.jid, { role: 'user', content: question, speaker: ctx.speaker });
+    const history = persistent
+      ? getMemoryHistory(ctx.jid, question, true)
+      : legacyLimit > 0 ? recall(ctx.senderNum) : [];
+    const answer = await askAI({ level: ctx.level, text: question, history, maxTokens: 800 });
+    if (persistent) {
+      appendMemoryEntry(ctx.jid, { role: 'assistant', content: answer });
+    } else {
+      remember(ctx.senderNum, legacyLimit, question, answer);
+    }
     await ctx.replyLong(answer);
   }
 };

@@ -31,7 +31,8 @@ export const SECTIONS = [
     '/sticker nombre: <pack> descripción: <autor>'
   ]},
   { title: '🧰 Utilidades', lines: [
-    '/ia <pregunta> — pregunta libre a la IA (Pro y Ultra recuerdan mensajes)',
+    '/ia <pregunta> — pregunta libre a la IA',
+    '/ia memoria on|off|status|clear — memoria persistente del chat o grupo',
     '/traducir <de> <a> <texto> — traducción',
     '/hora [zona] — fecha y hora',
     '/nivel <primaria|secundaria|bachillerato|universidad>',
@@ -52,8 +53,7 @@ function planSummary(plan) {
   const limits = LIMITS[plan];
   const ai = DAILY_AI[plan] === Infinity ? 'IA sin límite' : DAILY_AI[plan] + ' consultas de IA/día';
   const photos = limits.photos ? limits.photos + ' fotos por tarea' : 'tareas solo con texto';
-  const memory = limits.memoryMessages ? limits.memoryMessages + ' mensajes de memoria en /ia' : 'sin memoria en /ia';
-  return ai + ' · ' + photos + ' · ' + memory + ' · ' + limits.reminders + ' recordatorios';
+  return ai + ' · ' + photos + ' · memoria persistente opcional · ' + limits.reminders + ' recordatorios';
 }
 
 // El menú completo se envía como texto después de la imagen normal.
