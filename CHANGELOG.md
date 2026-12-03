@@ -1,5 +1,25 @@
 # Registro de cambios
 
+## [0.4.76] - 2026-12-02
+
+### Añadido
+- Contexto automático de fecha, hora y zona horaria del bot en todas las consultas de IA.
+- Investigación web mediante Gemini Interactions API y Google Search nativo, con extracción de citas y enlaces.
+- `/investiga <tema>` ahora consulta fuentes web en lugar de limitarse a un resumen estático de Wikipedia.
+- `/noticias <tema>`: selección de noticias recientes, con fecha de publicación, resumen y enlaces originales.
+- `/calendario [MM/AAAA]`: vista mensual con marcas de fechas que tienen tareas pendientes y listado de entregas.
+
+### Cambiado
+- Modelo predeterminado de chat actualizado a `gemini-3.8-flash`.
+- Modelo predeterminado de investigación actualizado a `gemini-4-neon` mediante Interactions API.
+- `npm run setup:ia` configura ambos modelos y migra el valor predeterminado anterior al nuevo modelo de chat.
+
+### Compatibilidad y límites
+- Las consultas normales mantienen el endpoint compatible con OpenAI y el soporte de imágenes.
+- La búsqueda web integrada requiere una API key de Google Gemini; se ejecuta solo en `/investiga` y `/noticias` para evitar búsquedas y costes en cada mensaje.
+- La disponibilidad, cuotas y precio de los modelos y de Google Search dependen del proyecto y del plan de Google AI.
+
+
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
