@@ -1,3 +1,8 @@
+# Registro de cambios
+
+Todas las versiones notables de Nothing TSchool se documentan aquí.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
+
 ## [0.5.0] - 2026-12-03
 
 ### Añadido
@@ -18,11 +23,6 @@
 
 ### Rendimiento
 - Se mantiene el control de frecuencia, cuotas por plan, límites de contexto y almacenamiento local acotado.
-
-# Registro de cambios
-
-Todas las versiones notables de Nothing TSchool se documentan aquí.
-El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [0.4.76] - 2026-12-03
 
