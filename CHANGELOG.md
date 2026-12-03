@@ -3,6 +3,14 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.66] - 2026-12-02
+
+### Añadido
+- La IA conoce los títulos oficiales de CONALITEG de tu nivel (primaria o secundaria) cuando la pregunta menciona un libro, página, lección o capítulo. Solo títulos y grados: sin enlaces ni contenido.
+
+### Notas
+- La IA sigue sin leer el contenido de los libros. Para eso hacen falta los PDFs en el equipo del bot.
+
 ## [0.4.65] - 2026-12-02
 
 ### Añadido

@@ -7,6 +7,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const REPO = 'https://github.com/imnotalexuno-maker/Nothing-TSchool';
 
 const NOVEDADES = [
+  ['0.4.66', 'La IA conoce los títulos oficiales de CONALITEG de tu nivel cuando preguntas por un libro. Sigue sin leer su contenido.'],
   ['0.4.65', 'Región México: la IA usa el sistema educativo mexicano como referencia y precios en pesos. Nuevo `/libros`: libros oficiales de CONALITEG por nivel y grado, con enlace.'],
   ['0.4.64','Se restaura el banner animado del menú y se actualiza la versión del proyecto.'],
   ['0.4.61', 'Menú por categorías, con el plan de cada comando entre paréntesis.'],
