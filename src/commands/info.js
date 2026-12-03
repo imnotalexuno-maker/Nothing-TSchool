@@ -7,7 +7,9 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const REPO = 'https://github.com/imnotalexuno-maker/Nothing-TSchool';
 
 const NOVEDADES = [
-  ['0.4.64', 'Se restaura el banner animado del menú y se actualiza la versión del proyecto.'],
+  ['0.4.66', 'La IA conoce los títulos oficiales de CONALITEG de tu nivel cuando preguntas por un libro. Sigue sin leer su contenido.'],
+  ['0.4.65', 'Región México: la IA usa el sistema educativo mexicano como referencia y precios en pesos. Nuevo `/libros`: libros oficiales de CONALITEG por nivel y grado, con enlace.'],
+  ['0.4.64','Se restaura el banner animado del menú y se actualiza la versión del proyecto.'],
   ['0.4.61', 'Menú por categorías, con el plan de cada comando entre paréntesis.'],
   ['0.4.60', 'Planes Basic, Pro y Ultra con sus límites. Suscripciones con vencimiento. Perfil de otras personas para admins. IA con memoria y /calc que resuelve con procedimiento. Nuevos: /promedio, /convertir, /faltan, /recordar, /resumen, /estudio y /corregir.'],
   ['0.4.15', 'Perfil con estadísticas (/perfil y /profile), /info y código reorganizado.'],
@@ -39,6 +41,7 @@ export default {
       '🎓 *Nothing TSchool*',
       'Bot académico de WhatsApp: tareas, explicaciones, cálculo con procedimiento, investigación, agenda y más. Corre 24/7 en Termux.',
       '',
+      '*Región:* México (sistema educativo de la SEP como referencia)',
       `*Versión:* ${pkg.version} · *Comandos:* ${commands} · *Activo:* ${h} h ${m} min`,
       '',
       '*Planes*',
@@ -59,6 +62,7 @@ export default {
       '• Promedios, conversiones y cuentas regresivas: `/promedio`, `/convertir`, `/faltan`',
       '• Recordatorios: `/recordar 30 min estudiar`',
       '• Investigación con fuente de Wikipedia: `/investiga`',
+      '• Libros oficiales de CONALITEG por nivel y grado, con enlace: `/libros primaria 3`',
       '• Agenda con fechas: `/agenda` · Stickers: `/sticker`',
       '• Perfil y suscripción: `/perfil` (admins pueden ver el de otra persona)',
       '',

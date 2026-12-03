@@ -3,6 +3,28 @@
 Todas las versiones notables de Nothing TSchool se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.66] - 2026-12-02
+
+### Añadido
+- La IA conoce los títulos oficiales de CONALITEG de tu nivel (primaria o secundaria) cuando la pregunta menciona un libro, página, lección o capítulo. Solo títulos y grados: sin enlaces ni contenido.
+
+### Notas
+- La IA sigue sin leer el contenido de los libros. Para eso hacen falta los PDFs en el equipo del bot.
+
+## [0.4.65] - 2026-12-02
+
+### Añadido
+- `/libros [nivel] [grado]`: libros de texto oficiales de CONALITEG (ciclo 2026-2027) con enlace al lector. Primaria: 39 libros. Secundaria: 23. Ej.: `/libros primaria 3`.
+- Región México: cada consulta de IA usa el sistema educativo de la SEP como referencia y precios en pesos mexicanos.
+
+### Cambiado
+- La IA no finge leer los libros: si preguntan qué dice un libro o una página, lo dice y sugiere revisarlo con `/libros`.
+- El menú muestra la región en la sección de tu cuenta.
+
+### Notas
+- `/libros` solo da enlaces. El bot no descarga ni lee el contenido de los libros, así que todavía no busca dentro de ellos.
+- Bachillerato y universidad: no encontré libros de texto oficiales de gobierno. Esos niveles siguen respondiendo solo con IA.
+
 ## [0.4.61] - 2026-12-02
 
 ### Cambiado
