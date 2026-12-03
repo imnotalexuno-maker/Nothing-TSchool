@@ -45,6 +45,6 @@ export default {
       return `• ${t.due.slice(8, 10)}/${String(month).padStart(2, '0')} — ${t.text} (${state})`;
     });
     const note = tasks.length ? `\n\n*Entregas y pendientes*\n${lines.join('\n')}` : '\n\nNo tienes entregas registradas este mes.';
-    return ctx.reply(`📅 *Calendario de ${MONTHS[month - 1]} de ${year}*\n\n${calendar}\n\n*\u2022 = día con pendiente*\n\nHoy: ${today.slice(8, 10)}/${today.slice(5, 7)}/${year}${note}`);
+    return ctx.reply(`📅 *Calendario de ${MONTHS[month - 1]} de ${year}*\n\n${calendar}\n\n* = día con pendiente\n\nHoy: ${today.slice(8, 10)}/${today.slice(5, 7)}/${today.slice(0, 4)}${note}`);
   }
 };
