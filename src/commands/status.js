@@ -1,14 +1,24 @@
+import { runtimeDiagnostics } from '../diagnostics/runtime.js';
+
 export default {
   name: 'status',
-  desc: 'Estado del bot',
+  desc: 'Estado y diagnóstico local del bot',
   admin: true,
   async run(ctx) {
-    const up = Math.floor(process.uptime());
-    const h = Math.floor(up / 3600);
-    const min = Math.floor((up % 3600) / 60);
-    const ram = (process.memoryUsage().rss / 1024 / 1024).toFixed(0);
-    await ctx.reply(
-      `🤖 *Nothing TSchool*\nUptime: ${h} h ${min} min\nRAM: ${ram} MB\nNode: ${process.version}\nComandos: ${ctx.commands.size}\nPrefijo: ${ctx.prefix}`
-    );
+    const d = runtimeDiagnostics(ctx.commands.size);
+    const hours = Math.floor(d.uptimeSeconds / 3600);
+    const minutes = Math.floor((d.uptimeSeconds % 3600) / 60);
+    await ctx.reply([
+      '🤖 *Nothing TSchool · Diagnóstico*',
+      `Versión: ${d.version}`,
+      `Uptime: ${hours} h ${minutes} min`,
+      `RAM: ${d.memoryMb} MB`,
+      `Node.js: ${d.node}`,
+      `Comandos: ${d.commandCount}`,
+      `IA: ${d.aiConfigured ? 'configurada' : 'sin configurar'}`,
+      `Datos: ${d.dataDirectory}`,
+      `Logs: ${d.logsDirectory}`,
+      `Prefijo: ${ctx.prefix}`
+    ].join('\n'));
   }
 };

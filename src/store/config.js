@@ -4,8 +4,8 @@
 //   pro:   plan Pro (fotos en /tarea, /quiz, /redacta, /resumen y más consultas de IA).
 //   ultra: plan Ultra (todo lo Pro, sin límite de IA y /corregir, /estudio).
 // Cada rol puede tener fecha de vencimiento ("until", AAAA-MM-DD). Sin fecha = sin vencimiento.
-import fs from 'fs';
 import path from 'path';
+import { readJson, writeJsonAtomic } from '../utils/json-store.js';
 import { ROOT } from '../paths.js';
 import { todayISO } from '../domain/time.js';
 
@@ -24,32 +24,25 @@ const keyOf = (role, num) => `${role}:${num}`;
 export const isActive = (until, today = todayISO()) => !until || until >= today;
 
 export function load() {
-  try {
-    const raw = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-    // Compatibilidad con la v0.1 (que guardaba "admins")
-    state = {
-      admin: clean(raw.admin || raw.admins),
-      pro: clean(raw.pro),
-      ultra: clean(raw.ultra),
-      until: {}
-    };
-    for (const [key, date] of Object.entries(raw.until || {})) {
-      const [role, num] = key.split(':');
-      if (ROLES.includes(role) && NUM_RE.test(num) && DATE_RE.test(date) && state[role].includes(num)) {
-        state.until[key] = date;
-      }
+  const stored = readJson(FILE, {});
+  const raw = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  state = {
+    admin: clean(raw.admin || raw.admins),
+    pro: clean(raw.pro),
+    ultra: clean(raw.ultra),
+    until: {}
+  };
+  for (const [key, date] of Object.entries(raw.until || {})) {
+    const [role, num] = key.split(':');
+    if (ROLES.includes(role) && NUM_RE.test(num) && DATE_RE.test(date) && state[role].includes(num)) {
+      state.until[key] = date;
     }
-  } catch {
-    state = { admin: [], pro: [], ultra: [], until: {} };
   }
   return state;
 }
 
 function save() {
-  fs.mkdirSync(DIR, { recursive: true, mode: 0o700 });
-  const tmp = `${FILE}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 0o600 });
-  fs.renameSync(tmp, FILE); // escritura atómica
+  writeJsonAtomic(FILE, state);
 }
 
 export const get = () => state;

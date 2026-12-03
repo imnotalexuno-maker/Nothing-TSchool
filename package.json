@@ -15,7 +15,8 @@
     "test": "node --test",
     "check": "node scripts/check.js",
     "audit": "npm audit --omit=dev --audit-level=high",
-    "update": "bash update.sh"
+    "update": "bash update.sh",
+    "verify": "npm run check && npm test"
   },
   "engines": {
     "node": ">=18"

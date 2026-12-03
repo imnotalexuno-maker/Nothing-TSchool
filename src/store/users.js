@@ -1,6 +1,6 @@
 // Perfil por persona en data/users.json: nivel, uso, contadores y consultas de IA del día.
-import fs from 'fs';
 import path from 'path';
+import { readJson, writeJsonAtomic } from '../utils/json-store.js';
 import { ROOT } from '../paths.js';
 import { todayISO } from '../domain/time.js';
 
@@ -8,18 +8,12 @@ const DIR = path.join(ROOT, 'data');
 const FILE = path.join(DIR, 'users.json');
 
 function load() {
-  try {
-    return JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  } catch {
-    return {};
-  }
+  const stored = readJson(FILE, {});
+  return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
 }
 
 function save(db) {
-  fs.mkdirSync(DIR, { recursive: true, mode: 0o700 });
-  const tmp = `${FILE}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 });
-  fs.renameSync(tmp, FILE); // escritura atómica
+  writeJsonAtomic(FILE, db);
 }
 
 // Cambia los datos de una persona y guarda. Devuelve el perfil actualizado.
