@@ -4,44 +4,39 @@ import { renderMenu } from '../domain/menu.js';
 import { LEVELS } from '../domain/levels.js';
 import { ROOT } from '../paths.js';
 
-const BANNER = path.join(ROOT, 'assets', 'banner.mp4');
+const IMAGE = path.join(ROOT, 'assets', 'menu-image.jpg');
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
-// El banner se carga una sola vez. Si no existe, el menú se envía como texto.
-let banner;
-function loadBanner() {
-  if (banner === undefined) {
+let image;
+function loadImage() {
+  if (image === undefined) {
     try {
-      banner = fs.readFileSync(BANNER);
+      image = fs.readFileSync(IMAGE);
     } catch {
-      banner = null;
+      image = null;
     }
   }
-  return banner;
+  return image;
 }
 
 export default {
   name: 'menu',
   aliases: ['ayuda', 'help'],
-  desc: 'Menú por categorías con banner',
+  desc: 'Menú con imagen y texto',
   async run(ctx) {
-    const text = renderMenu({
+    const data = {
       version,
       plan: ctx.plan,
       level: ctx.level ? LEVELS[ctx.level].label : 'sin definir',
       isAdmin: ctx.isAdmin,
       isPrincipal: ctx.isPrincipal
-    });
+    };
 
-    const video = loadBanner();
-    if (video) {
-      const lines = text.split('\n');
-      const caption = lines.slice(0, 2).join('\n');
-      const body = lines.slice(2).join('\n');
-      await ctx.send({ video, gifPlayback: true, caption });
-      return ctx.replyLong(body);
+    const media = loadImage();
+    if (media) {
+      await ctx.send({ image: media });
     }
 
-    return ctx.replyLong(text);
+    return ctx.replyLong(renderMenu(data));
   }
 };

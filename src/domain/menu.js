@@ -14,7 +14,7 @@ export const SECTIONS = [
   ]},
   { title: '🧮 Matemáticas', lines: [
     '/calc <problema o expresión> — resuelve con IA y muestra el procedimiento',
-    '   Ej. /calc x^2-5x+6=0 · /calc rapido x+y=5; x-y=1 (sin IA)',
+    'Ej. /calc x^2-5x+6=0 · /calc rapido x+y=5; x-y=1 (sin IA)',
     '/promedio 8 9 7.5 — promedio de calificaciones (peso: 8:30)',
     '/convertir 5 km mi — longitud, masa, volumen, tiempo, datos y temperatura'
   ]},
@@ -55,7 +55,7 @@ function planSummary(plan) {
   return ai + ' · ' + photos + ' · ' + memory + ' · ' + limits.reminders + ' recordatorios';
 }
 
-// El menú se entrega como un único mensaje de texto para evitar encabezados separados.
+// El menú completo se envía como texto después de la imagen normal.
 export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false }) {
   const role = isPrincipal ? 'Propietario' : isAdmin ? 'Administrador' : 'Usuario';
   const sections = isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
@@ -66,9 +66,6 @@ export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false 
   return [
     '🎓 *NOTHING TSCHOOL*',
     'v' + version + '  ·  WhatsApp Academic Assistant',
-    '━━━━━━━━━━━━━━━━━━━━',
-    '*CREADOR Y PROPIETARIO*',
-    'iAlex',
     '',
     '*TU CUENTA*',
     '• Plan: *' + PLAN_NAME[plan] + '*',
@@ -80,6 +77,9 @@ export function renderMenu({ version, plan, level, isAdmin, isPrincipal = false 
     '',
     ...sections.flatMap((section) => ['*' + section.title + '*', ...section.lines, '']),
     TIP,
+    '',
+    '*CREADOR Y PROPIETARIO:* iAlex',
+    '*ASISTENTES DE DESARROLLO:* ChatGPT · Claude',
     '',
     '_Consulta /perfil para ver tu suscripción y /info para conocer el proyecto._'
   ].join('\n');

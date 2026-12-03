@@ -59,6 +59,8 @@ test('el menú muestra creador, propietario y datos de la cuenta', () => {
   assert.match(text, /Plan: \*Ultra\*/);
   assert.match(text, /Rol: Propietario/);
   assert.match(text, /Nivel: Secundaria/);
+  assert.match(text, /ASISTENTES DE DESARROLLO: ChatGPT · Claude/);
+  assert.ok(!text.includes('━━━━━━━━━━━━━━━━━━━━'));
 });
 
 test('el menú muestra los límites reales de Basic, Pro y Ultra', () => {
@@ -74,3 +76,4 @@ test('el menú se genera como un único texto compacto', () => {
   const text = full();
   assert.ok(text.length < 4000, 'el menú ocupa ' + text.length + ' caracteres y podría dividirse');
 });
+
