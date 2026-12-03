@@ -283,7 +283,7 @@ Consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/MAINTENANCE.md](do
 
 La documentación adicional está disponible en:
 
-- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.4.75**, 3 de diciembre de 2026).
+- [CHANGELOG.md](CHANGELOG.md) — historial de cambios (última versión documentada: **0.4.76**, 3 de diciembre de 2026).
 - [SECURITY.md](SECURITY.md) — reporte de vulnerabilidades y seguridad.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — guía para contribuir.
 
@@ -300,6 +300,12 @@ Las siguientes insignias se actualizan automáticamente desde GitHub: lenguajes 
 - **WhatsApp** — interfaz de conversación.
 - **Google AI Studio** — proveedor de IA configurable.
 - **FFmpeg** — procesamiento multimedia.
+
+## IA actualizada, calendario y noticias
+
+La versión 0.4.76 usa la API nativa Interactions de Gemini, añade fecha y hora actuales a cada consulta y permite elegir modelos recientes desde `npm run setup:ia`. Incluye `/calendario [MM/AAAA]` para visualizar entregas de la agenda y `/noticias <tema> [24h|7d|30d]` para consultar titulares recientes con enlaces.
+
+Consulta [docs/GEMINI-CALENDAR-NEWS.md](docs/GEMINI-CALENDAR-NEWS.md) para conocer los modelos, el contexto temporal y las fuentes de noticias.
 
 ## Licencia
 
