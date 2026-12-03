@@ -16,7 +16,8 @@ export default {
       const articles = await searchNews(topic, span, 5);
       if (!articles.length) return ctx.reply('No encontré titulares para ese tema en el periodo indicado.');
       const lines = articles.map((a, i) => {
-        const date = a.date ? ' · ' + a.date.slice(0, 8) : '';
+        const rawDate = String(a.date || '');
+        const date = rawDate ? ' · ' + (rawDate.match(/^\\d{8}/) ? rawDate.slice(6, 8) + '/' + rawDate.slice(4, 6) + '/' + rawDate.slice(0, 4) : rawDate) : '';
         return (i + 1) + '. *' + a.title + '*\n   ' + a.domain + date + '\n   ' + a.url;
       });
       return ctx.replyLong('📰 *Noticias: ' + topic + '* · últimos ' + span + '\n\n' + lines.join('\n\n') +
