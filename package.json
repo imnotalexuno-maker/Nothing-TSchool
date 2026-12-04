@@ -1,6 +1,6 @@
 {
   "name": "nothing-tschool",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Bot académico de WhatsApp para Termux con Gemini Interactions, memoria persistente y calendario",
   "type": "module",
   "private": true,
