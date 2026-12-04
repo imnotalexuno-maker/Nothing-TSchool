@@ -11,16 +11,14 @@ import { debeResponder } from '../domain/ia-modo.js';
 import { prefixForChat } from '../domain/chat-prefix.js';
 import { iaModoDe } from '../store/ia-modo.js';
 import { consumeAI, getLevel, refundAI, touch } from '../store/users.js';
-import { addImage } from '../services/inbox.js';
-import { downloadImage } from '../services/media.js';
 import { RateLimiter, jidToNumber, markSent, wasSent } from './security.js';
 import { splitText } from './text.js';
 import { ROOT } from '../paths.js';
 
-const MAX_TEXT = 6000; // resumen y corrección aceptan textos largos (plan Ultra)
+const MAX_TEXT = 6000;
 export const commands = new Map();
-const limiter = new RateLimiter({ max: 8, windowMs: 10_000 }); // anti-spam general
-const aiLimiter = new RateLimiter({ max: 6, windowMs: 60_000 }); // costo de la API
+const limiter = new RateLimiter({ max: 8, windowMs: 10_000 });
+const aiLimiter = new RateLimiter({ max: 6, windowMs: 60_000 });
 
 export async function loadCommands() {
   const dir = path.join(ROOT, 'src', 'commands');
@@ -56,35 +54,25 @@ function contextOf(c) {
   );
 }
 
-// Guarda en el buzón las fotos que llegan al chat privado sin comando, para usarlas con el comando de tareas.
-async function bufferIncomingImage(sock, m, content, senderNum) {
-  if (!content?.imageMessage) return;
-  try {
-    const image = await downloadImage(sock, { key: m.key, message: content, info: content.imageMessage });
-    if (image) addImage(senderNum, image);
-  } catch {
-    /* una foto que no se puede bajar no es motivo de error */
-  }
-}
-
 export async function handleMessage(sock, m) {
   const jid = m.key?.remoteJid;
   if (!m.message || !m.key?.id || !jid || jid === 'status@broadcast') return;
-  if (wasSent(m.key.id)) return; // no responder a sus propias respuestas
+  if (wasSent(m.key.id)) return;
 
-  const principal = jidToNumber(sock.user?.id); // la cuenta donde corre el bot
+  // Nothing atiende chats privados; TSchool procesa exclusivamente grupos.
+  const isGroup = jid.endsWith('@g.us');
+  if (!isGroup) return;
+
+  const principal = jidToNumber(sock.user?.id);
   if (!principal) return;
 
-  const isGroup = jid.endsWith('@g.us');
   const fromMe = Boolean(m.key.fromMe);
-  const prefix = prefixForChat(isGroup);
-  // El dueño solo usa el bot en grupos o en su chat consigo mismo
-  if (fromMe && !isGroup && jidToNumber(jid) !== principal) return;
+  const prefix = prefixForChat(true);
+  const senderNum = fromMe ? principal : jidToNumber(m.key.participant || jid);
+  const isPrincipal = fromMe || senderNum === principal;
 
   const content = normalizeMessageContent(m.message);
   const fullText = extractText(content);
-  const senderNum = fromMe ? principal : jidToNumber(m.key.participant || jid);
-  const isPrincipal = fromMe || senderNum === principal;
 
   const send = async (msg, opts = {}) => {
     const sent = await sock.sendMessage(jid, msg, { quoted: m, ...opts });
@@ -98,10 +86,8 @@ export async function handleMessage(sock, m) {
   const typing = () => sock.sendPresenceUpdate('composing', jid).catch(() => {});
 
   let text = fullText.slice(0, MAX_TEXT);
-  let libre = false; // mensaje sin prefijo que va a la IA por el modo "IA siempre"
+  let libre = false;
   if (!text.startsWith(prefix)) {
-    // Foto suelta en chat privado: se guarda un momento por si después llega /tarea
-    if (!isGroup) await bufferIncomingImage(sock, m, content, senderNum);
     if (text.trim() && isMemoryEnabled(jid)) {
       appendMemoryEntry(jid, { role: 'user', content: text, speaker: m.pushName || senderNum });
     }
@@ -115,7 +101,7 @@ export async function handleMessage(sock, m) {
   if (!cmd) return;
   const args = parts.slice(1);
 
-  if (!isPrincipal && !limiter.allow(senderNum)) return; // anti-spam
+  if (!isPrincipal && !limiter.allow(senderNum)) return;
 
   const plan = cfg.planOf(senderNum, isPrincipal);
   const level = getLevel(senderNum);
@@ -129,7 +115,6 @@ export async function handleMessage(sock, m) {
     );
   }
 
-  // La cuota de IA se cobra solo cuando el comando va a llamar a la IA (ctx.useAI).
   let aiUsed = false;
   const useAI = async () => {
     if (!aiEnabled()) {
@@ -173,7 +158,7 @@ export async function handleMessage(sock, m) {
       cause?.message ? `provider=${String(cause.message).slice(0, 180)}` : null
     ].filter(Boolean).join(' ');
     console.error(`[${cmd.name}] ${e?.message || e}${detail ? ' | ' + detail : ''}`);
-    if (aiUsed) refundAI(senderNum); // la consulta no salió: no se cobra
+    if (aiUsed) refundAI(senderNum);
     await reply(e?.userMessage || '⚠️ No pude completar eso. Intenta de nuevo en un momento.');
   }
 }
