@@ -5,13 +5,16 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   Browsers
 } from '@whiskeysockets/baileys';
+import path from 'node:path';
 import qrcode from 'qrcode-terminal';
 import pino from 'pino';
 import { loadCommands, handleMessage } from './src/core/handler.js';
 import { load as loadConfig } from './src/store/config.js';
 import { startReminders } from './src/services/reminders.js';
+import { ROOT } from './src/paths.js';
 
 const logger = pino({ level: 'silent' });
+const SESSION_DIR = path.join(ROOT, 'session');
 const PHONE = (process.env.BOT_PHONE || '').replace(/\D/g, '');
 const USE_QR = (process.env.LINK_METHOD || 'code').toLowerCase() === 'qr';
 
@@ -23,7 +26,8 @@ let pairingRequested = false;
 let shuttingDown = false;
 
 async function start() {
-  const { state, saveCreds } = await useMultiFileAuthState('./session');
+  // Sesión exclusiva de TSchool, independiente de Nothing.
+  const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
   const { version } = await fetchLatestBaileysVersion();
 
   const sock = makeWASocket({
@@ -36,7 +40,6 @@ async function start() {
 
   sock.ev.on('creds.update', saveCreds);
 
-  // El QR ahora se renderiza desde connection.update; Baileys ya no lo imprime solo.
   sock.ev.on('connection.update', ({ connection, qr, lastDisconnect }) => {
     if (qr && USE_QR) {
       console.log('\nEscanea este código desde WhatsApp > Dispositivos vinculados:\n');
@@ -58,7 +61,7 @@ async function start() {
 
       if (code === DisconnectReason.loggedOut) {
         console.error(
-          'WhatsApp rechazó la sesión (401 / loggedOut). Si acabas de cambiar de cuenta o la sesión quedó incompleta, elimina únicamente la carpeta session y vuelve a vincular.'
+          'WhatsApp rechazó la sesión (401 / loggedOut). Si la sesión fue revocada, vuelve a vincular TSchool desde su propia carpeta session. No borres la sesión de Nothing.'
         );
         process.exit(0);
       }
@@ -72,7 +75,6 @@ async function start() {
     }
   });
 
-  // Solicita el código una sola vez por proceso, y solo en el método de 8 dígitos.
   if (!sock.authState.creds.registered && !USE_QR && !pairingRequested) {
     if (!PHONE) {
       console.error('Falta BOT_PHONE. Ejecuta "npm run setup".');
